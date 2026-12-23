@@ -1,0 +1,1669 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- ▼ EDIT YOUR NAME: <title>, header .brand, hero <h1> lines, footer, CONFIG.email/socials in the script -->
+<title>Saboor Hussain — GIS Surveyor &amp; GIS Analyst Portfolio</title>
+<meta name="description" content="Portfolio of Saboor Hussain — GIS professional with practical experience in telecom infrastructure surveying, OFC duct and handhole mapping, spatial-data digitization and road network GIS. Karachi, Pakistan.">
+<meta name="theme-color" content="#E8E0D2">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%23E8E0D2'/><path d='M16 5l10 20H6z' fill='none' stroke='%23B89A5A' stroke-width='2.5'/></svg>">
+<script>
+/* set capability classes before CSS paints — content stays visible if JS dies */
+document.documentElement.classList.add('js');
+if(matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('reduced');
+addEventListener('error',function(){document.documentElement.classList.add('reduced')});
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+/* ============================================================
+   DESIGN TOKENS — colour, type scale, motion
+============================================================ */
+:root{
+  --bg:#E8E0D2; --bg-veil:rgba(232,224,210,.86);
+  --surface:#DFD5C2; --surface-2:#D7CBB4;
+  --ink:#0E1D61;
+  --text:#0E1D61; --text-2:#444E7D; --text-3:#707594;
+  --sage:#6B76A4;
+  --accent:#B89A5A; --accent-strong:#CDAD67;
+  --accent-90:rgba(184,154,90,.9); --accent-70:rgba(184,154,90,.7);
+  --accent-55:rgba(184,154,90,.55); --accent-40:rgba(184,154,90,.4);
+  --accent-18:rgba(184,154,90,.18); --accent-12:rgba(184,154,90,.12);
+  --accent-tint:rgba(184,154,90,.07); --accent-glow:rgba(184,154,90,.24);
+  --line:rgba(184,154,90,.32); --line-strong:rgba(184,154,90,.5);
+  --font-display:'Space Grotesk',system-ui,sans-serif;
+  --font-body:'Inter',system-ui,sans-serif;
+  --fs-11:11px; --fs-12:12px; --fs-13:13px; --fs-15:15px; --fs-16:16px; --fs-18:18px;
+  --ease:cubic-bezier(.22,1,.36,1);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+/* NOTE: no CSS scroll-behavior:smooth — it corrupts ScrollTrigger measurement scrolls.
+   Anchor links smooth-scroll explicitly in JS instead. */
+html,body{overflow-x:clip}
+body{background:var(--bg);color:var(--text);font-family:var(--font-body);font-size:var(--fs-16);line-height:1.65;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:var(--font-display);font-weight:500}
+button{font:inherit;color:inherit}
+img,svg,canvas{display:block}
+[hidden]{display:none!important}
+a{color:inherit}
+::selection{background:var(--accent);color:var(--ink)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:2px}
+::-webkit-scrollbar{width:10px}
+::-webkit-scrollbar-track{background:#DCD1BA}
+::-webkit-scrollbar-thumb{background:#B89A5A;border:2px solid #DCD1BA;border-radius:6px}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+
+.container{max-width:1280px;margin-inline:auto;padding-inline:clamp(20px,5vw,72px)}
+main>section:not(#hero){border-top:1px solid var(--line)}
+section{position:relative;padding-block:clamp(90px,11vw,150px);scroll-margin-top:80px}
+
+.skip{position:fixed;top:-70px;left:16px;z-index:120;background:var(--accent);color:var(--ink);padding:10px 18px;font:600 var(--fs-12)/1 var(--font-body);text-decoration:none;transition:top .3s}
+.skip:focus{top:12px}
+
+/* faint graticule — atmosphere layer */
+.grid-layer{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.5;
+  background-image:linear-gradient(rgba(184,154,90,.08) 1px,transparent 1px),linear-gradient(90deg,rgba(184,154,90,.08) 1px,transparent 1px);
+  background-size:140px 140px}
+
+/* registration ticks — shared cartographic detail */
+.regtick{position:absolute;width:14px;height:14px;pointer-events:none;z-index:3}
+.regtick::before,.regtick::after{content:"";position:absolute;background:var(--accent)}
+.regtick::before{width:100%;height:1.5px}
+.regtick::after{width:1.5px;height:100%}
+.regtick.tl{top:-1px;left:-1px}
+.regtick.tr{top:-1px;right:-1px;transform:scaleX(-1)}
+.regtick.bl{bottom:-1px;left:-1px;transform:scaleY(-1)}
+.regtick.br{bottom:-1px;right:-1px;transform:scale(-1)}
+
+/* ============ HEADER — always visible ============ */
+#siteHeader{position:fixed;top:0;left:0;right:0;z-index:90;height:64px;display:flex;align-items:center;justify-content:space-between;padding:0 clamp(20px,4vw,48px);border-bottom:1px solid transparent;transition:background .4s,border-color .4s}
+#siteHeader.scrolled{background:var(--bg-veil);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-bottom-color:var(--line)}
+.brand{display:flex;align-items:center;gap:9px;text-decoration:none;font:600 var(--fs-12)/1 var(--font-body);letter-spacing:.16em;text-transform:uppercase}
+.brand .bn-short{display:none}
+.brand svg{width:12px;height:12px;color:var(--accent)}
+#siteHeader nav{display:flex;gap:clamp(14px,2.4vw,30px)}
+#siteHeader nav a{position:relative;padding:6px 0;text-decoration:none;font:500 var(--fs-13)/1 var(--font-body);color:var(--text-2);transition:color .3s}
+#siteHeader nav a::after{content:"";position:absolute;left:0;bottom:0;height:1px;width:100%;background:var(--accent);transform:scaleX(0);transform-origin:right;transition:transform .45s var(--ease)}
+#siteHeader nav a:hover{color:var(--text)}
+#siteHeader nav a:hover::after,#siteHeader nav a.active::after{transform:scaleX(1);transform-origin:left}
+#siteHeader nav a.active{color:var(--text)}
+
+/* ============ HERO ============ */
+#hero{height:100svh;min-height:700px;padding:0;display:flex;align-items:center;overflow:hidden;border-top:0}
+#hero::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;
+  background:radial-gradient(110% 85% at 72% 8%,rgba(184,154,90,.12),transparent 58%),radial-gradient(90% 70% at 15% 105%,rgba(184,154,90,.05),transparent 55%)}
+#topo{position:absolute;inset:0;z-index:0}
+.hero-inner{position:relative;z-index:2;width:100%;max-width:1280px;margin-inline:auto;padding-top:44px;padding-inline:clamp(20px,5vw,72px);pointer-events:none}
+.hero-grid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.9fr);gap:clamp(28px,4vw,56px);align-items:center;pointer-events:auto}
+.hero-kicker{font-size:var(--fs-13);color:var(--text-2);margin-bottom:clamp(20px,3vh,34px)}
+h1{font-size:clamp(3rem,8.2vw,7.4rem);line-height:.98;letter-spacing:-.02em;text-wrap:balance;font-weight:600}
+.line{display:block;overflow:hidden;padding-block:.06em;margin-block:-.06em}
+.line-inner{display:block}
+.hero-tag{margin-top:clamp(16px,2.4vh,26px);max-width:42ch;font-size:clamp(16px,1.5vw,18px);line-height:1.65;color:var(--text-2)}
+.hero-tag em{font-style:normal;color:var(--accent);font-weight:500}
+.hero-actions{display:flex;align-items:center;gap:14px;margin-top:clamp(24px,4vh,42px);flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:10px;padding:15px 24px;background:var(--accent);color:var(--ink);border:1px solid var(--accent);border-radius:2px;font:600 var(--fs-13)/1 var(--font-body);text-decoration:none;transition:transform .4s var(--ease),box-shadow .4s,background .3s,border-color .3s,color .3s}
+.btn svg{transition:transform .35s var(--ease)}
+.btn:hover{transform:translateY(-2px);box-shadow:0 12px 36px var(--accent-glow);background:var(--accent-strong)}
+.btn:hover svg{transform:translateX(3px)}
+.btn:active{transform:translateY(0)}
+.btn-ghost{background:transparent;color:var(--text);border-color:var(--line-strong)}
+.btn-ghost:hover{background:transparent;box-shadow:none;border-color:var(--accent-55);color:var(--accent)}
+.btn-ghost:hover svg{transform:translateY(2px)}
+.cv-meta{font:500 var(--fs-12)/1.5 var(--font-body);color:var(--text-3)}
+
+/* text link — the one inline link style */
+.tlink{display:inline-flex;align-items:center;gap:8px;font:600 var(--fs-13)/1.4 var(--font-body);color:var(--text);text-decoration:none;border-bottom:1px solid var(--line-strong);padding-bottom:4px;transition:color .3s,border-color .3s}
+.tlink:hover{color:var(--accent);border-color:var(--accent-55)}
+
+/* portrait */
+.hero-portrait{margin:0;width:min(100%,430px,calc((100svh - 250px)*.8));justify-self:end}
+.portrait-frame{position:relative;background:var(--surface);border:1px solid var(--line-strong);outline:1px solid var(--line);outline-offset:6px;box-shadow:18px 18px 0 -6px rgba(14,29,97,.14),18px 18px 0 -5px var(--line)}
+.portrait-media{position:relative;aspect-ratio:4/5;overflow:hidden}
+.portrait-media img{width:100%;height:100%;object-fit:cover;filter:grayscale(.25) contrast(1.04) brightness(.94);transition:filter .8s,transform 1.6s var(--ease)}
+.portrait-frame:hover .portrait-media img{filter:none;transform:scale(1.025)}
+.portrait-media::after{content:"";position:absolute;inset:0;background:var(--surface);transform:scaleY(0);transform-origin:top;pointer-events:none}
+.portrait-frame.loaded .portrait-media::after{transform:scaleY(0);transition:transform 1.1s var(--ease) .12s}
+.portrait-frame.loaded.fresh .portrait-media::after{transition:none;transform:scaleY(1)}
+.portrait-cap{display:flex;justify-content:space-between;gap:11px;padding:11px 15px;border-top:1px solid var(--line);font:600 var(--fs-12)/1.6 var(--font-body);color:var(--text-2)}
+.portrait-ph{position:absolute;inset:14px;border:1px dashed rgba(184,154,90,.45);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:20px;transition:opacity .45s}
+.portrait-ph.gone{opacity:0;pointer-events:none}
+.portrait-ph svg{width:104px;height:104px;color:var(--sage)}
+.portrait-ph strong{font:600 var(--fs-13)/1.6 var(--font-body);color:var(--text)}
+.portrait-ph small{font:500 var(--fs-11)/1.6 var(--font-body);color:var(--text-3);border-bottom:1px dashed var(--line);padding-bottom:3px}
+.owner-row{display:flex;align-items:baseline;gap:20px;margin-top:16px;font:500 var(--fs-11)/1.7 var(--font-body);color:var(--text-3);flex-wrap:wrap}
+.owner-row button{background:none;border:0;padding:3px 0;border-bottom:1px dashed var(--line);font:inherit;color:var(--text-2);cursor:pointer;transition:color .3s,border-color .3s}
+.owner-row button:hover{color:var(--accent);border-color:var(--accent-55)}
+
+/* hero instrument readout */
+.hero-hud{position:absolute;right:clamp(20px,4vw,48px);bottom:clamp(22px,4vh,46px);z-index:2;text-align:right;font:500 var(--fs-11)/2 var(--font-body);color:var(--text-3);border-right:2px solid var(--accent);padding-right:14px;font-variant-numeric:tabular-nums}
+.hero-hud strong{display:block;color:var(--text);font-weight:600;font-size:var(--fs-12)}
+.hero-hud .live{color:var(--accent)}
+.fade-in{opacity:0;transition:opacity 1.1s var(--ease);transition-delay:var(--fd,.45s)}
+body.ready .fade-in{opacity:1}
+
+/* click waypoints on the contour field */
+#wpLayer{position:absolute;inset:0;z-index:3;pointer-events:none}
+.wp{position:absolute;transform:translate(-50%,-100%);animation:wpIn .5s var(--ease)}
+.wp svg{margin:0 auto 6px}
+.wp span{display:block;background:var(--surface-2);border:1px solid var(--accent-40);color:var(--text);font:500 var(--fs-11)/1 var(--font-body);padding:6px 10px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.wp.out{opacity:0;transform:translate(-50%,-114%);transition:opacity .7s,transform .7s}
+@keyframes wpIn{from{opacity:0;transform:translate(-50%,-92%) scale(.8)}}
+
+/* toast — quiet system messages */
+.toast{position:fixed;left:50%;bottom:76px;transform:translate(-50%,18px);opacity:0;z-index:150;max-width:min(92vw,580px);text-align:center;background:var(--surface-2);border:1px solid var(--line-strong);color:var(--text);font:500 var(--fs-12)/1.8 var(--font-body);padding:12px 22px;pointer-events:none;transition:opacity .4s,transform .4s var(--ease)}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* ============ SECTION HEADS — overline + title, no accents ============ */
+.sec-head{margin-bottom:clamp(40px,5vw,64px)}
+.overline{font-size:var(--fs-13);color:var(--text-3)}
+.sec-title{font-size:clamp(2rem,4vw,3.2rem);line-height:1.08;letter-spacing:-.01em;margin-top:12px;text-wrap:balance;font-weight:500}
+
+/* scroll reveals — hidden state only when JS is alive */
+.js [data-reveal]{opacity:0;transform:translateY(26px);transition:opacity .95s var(--ease),transform .95s var(--ease);transition-delay:var(--d,0s)}
+.js [data-reveal].on{opacity:1;transform:none}
+.js.gsap-mode [data-reveal]{transition:none}
+.reduced [data-reveal],.no-motion [data-reveal]{opacity:1!important;transform:none!important;transition:none!important}
+
+/* ============ WORK — case-study index ============ */
+.work-grid{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(32px,4.5vw,72px);align-items:start}
+#projList{list-style:none;border-bottom:1px solid var(--line)}
+.pj{border-top:1px solid var(--line);transition:background .35s}
+.pj:hover{background:var(--accent-tint)}
+.pj.active{box-shadow:inset 2px 0 0 var(--accent)}
+.pj-head{display:grid;grid-template-columns:52px minmax(0,1fr) auto 26px;align-items:center;gap:18px;width:100%;text-align:left;background:none;border:0;padding:24px 8px;cursor:pointer}
+.pj-idx{font:500 var(--fs-12)/1 var(--font-body);color:var(--text-3);font-variant-numeric:tabular-nums;transition:color .3s}
+.pj:hover .pj-idx,.pj.active .pj-idx{color:var(--accent)}
+.pj-main{min-width:0}
+.pj-title{display:block;font-family:var(--font-display);font-weight:500;font-size:clamp(1.4rem,2.4vw,1.9rem);letter-spacing:-.01em;line-height:1.12;transition:transform .45s var(--ease)}
+.pj:hover .pj-title{transform:translateX(6px)}
+.pj-tag{display:block;margin-top:6px;font-size:var(--fs-13);color:var(--text-2)}
+.pj-year{font:500 var(--fs-12)/1 var(--font-body);color:var(--text-3);font-variant-numeric:tabular-nums}
+.pj-arrow{justify-self:end;opacity:.3;transition:.35s var(--ease);color:var(--text)}
+.pj:hover .pj-arrow{opacity:1;transform:translate(3px,-3px);color:var(--accent)}
+.pj-fold{max-height:0;overflow:hidden;transition:max-height .6s var(--ease);display:none}
+.pj-fold-in{padding:2px 8px 20px 70px}
+.pj-fold-in p{font-size:var(--fs-15);line-height:1.7;color:var(--text-2)}
+.pj-fold-meta{display:block;margin-top:12px;font:500 var(--fs-12)/1.7 var(--font-body);color:var(--text-3)}
+.pj-fold .tlink{margin-top:14px}
+.sheet-panel{position:sticky;top:96px}
+.sheet-frame{position:relative;background:var(--surface);border:1px solid var(--line-strong);outline:1px solid var(--line);outline-offset:5px}
+#sheetCanvas{width:100%;height:auto}
+.sheet-info{padding-top:24px}
+.si-top{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+#siCount{font:500 var(--fs-12)/1.6 var(--font-body);color:var(--text-2);font-variant-numeric:tabular-nums}
+.si-status{font:600 var(--fs-12)/1.6 var(--font-body);color:var(--accent)}
+.si-title{font-size:1.55rem;font-weight:500;margin-top:12px;letter-spacing:-.01em}
+.si-desc{margin-top:10px;max-width:54ch;line-height:1.7;color:var(--text-2);font-size:var(--fs-15)}
+.si-meta{display:grid;grid-template-columns:1fr 1fr;gap:14px 26px;margin-top:22px;border-top:1px solid var(--line);padding-top:18px}
+.si-meta div{font:500 var(--fs-11)/1.6 var(--font-body);color:var(--text-3)}
+.si-meta div span{display:block;margin-top:4px;font:500 var(--fs-13)/1.5 var(--font-body);color:var(--text);font-variant-numeric:tabular-nums}
+.sheet-info .tlink{margin-top:24px}
+
+/* ============ FEATURED — FloodScope Lite process sequence ============ */
+.feat-grid{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:clamp(32px,4.5vw,72px);align-items:center}
+.feat-step{display:grid;grid-template-columns:44px minmax(0,1fr);gap:16px;padding:22px 0;border-top:1px solid var(--line);opacity:.4;transition:opacity .5s}
+.feat-step.is-active{opacity:1}
+.feat-step .fs-n{font:500 var(--fs-12)/1.9 var(--font-body);color:var(--text-3);font-variant-numeric:tabular-nums}
+.feat-step h3{font-size:1.12rem;font-weight:500}
+.feat-step p{margin-top:6px;font-size:var(--fs-15);color:var(--text-2);line-height:1.65}
+.feat-note{margin-top:24px;font-size:var(--fs-13);line-height:1.7;color:var(--text-3);border-left:2px solid var(--line-strong);padding-left:12px}
+.feat-visual{position:relative}
+.feat-stage{position:relative;aspect-ratio:1200/750;background:var(--surface);border:1px solid var(--line-strong);outline:1px solid var(--line);outline-offset:6px;overflow:hidden}
+.feat-c{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .5s}
+.feat-c.is-on{opacity:1}
+.reduced .feat-c,.no-motion .feat-c{transition:none}
+.feat-read{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:space-between;gap:12px;padding:10px 14px;font:500 var(--fs-11)/1.5 var(--font-body);color:var(--text-2);background:var(--bg-veil);border-top:1px solid var(--line);font-variant-numeric:tabular-nums}
+.feat-read b{color:var(--text);font-weight:600}
+
+/* ============ FIELD LOG — light Leaflet ============ */
+.log-grid{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:clamp(28px,4vw,56px);align-items:start}
+.map-frame{position:relative;border:1px solid var(--line-strong);outline:1px solid var(--line);outline-offset:5px;background:var(--surface)}
+#fieldmap{height:560px;z-index:1;position:relative;background:#E3DAC7}
+@media(max-width:640px){#fieldmap{height:430px}}
+.map-hint{position:absolute;left:50%;top:16px;transform:translateX(-50%);z-index:6;background:var(--surface-2);border:1px solid var(--line-strong);color:var(--text);font:500 var(--fs-12)/1 var(--font-body);padding:9px 15px;white-space:nowrap;pointer-events:none;transition:opacity .4s}
+.map-hint.off{opacity:0}
+.map-fallback{display:none;position:absolute;inset:0;z-index:5;align-items:center;justify-content:center;text-align:center;padding:24px;font:500 var(--fs-12)/2 var(--font-body);color:var(--text-3)}
+.map-frame.map-off .map-fallback{display:flex}
+#placeList{list-style:none;border-bottom:1px solid var(--line)}
+#placeList button{display:grid;grid-template-columns:32px minmax(0,1fr);gap:4px 12px;align-items:baseline;width:100%;text-align:left;padding:15px 6px;background:none;border:0;border-top:1px solid var(--line);cursor:pointer;transition:background .3s}
+#placeList button:hover{background:var(--accent-tint)}
+.pl-i{font:500 var(--fs-11)/1.7 var(--font-body);color:var(--text-3);font-variant-numeric:tabular-nums}
+.pl-name{font-family:var(--font-display);font-size:1.02rem;font-weight:500;transition:color .3s}
+.pl-sub{grid-column:2;font:400 var(--fs-11)/1.7 var(--font-body);color:var(--text-3);font-variant-numeric:tabular-nums}
+#placeList li.active .pl-name{color:var(--accent)}
+#placeList li.active .pl-i{color:var(--accent)}
+.map-credit{margin-top:14px;font:400 var(--fs-11)/1.9 var(--font-body);color:var(--text-3)}
+.leaflet-container{font-family:var(--font-body);background:#E3DAC7}
+.leaflet-control-zoom{border:1px solid var(--line-strong)!important;border-radius:0!important;box-shadow:none!important}
+.leaflet-control-zoom a{background:var(--surface)!important;color:var(--text)!important;border-radius:0!important;border-bottom:1px solid var(--line);width:32px!important;height:32px!important;line-height:32px!important}
+.leaflet-control-zoom a:hover{background:var(--surface-2)!important;color:var(--accent)!important}
+.leaflet-popup-content-wrapper{border-radius:2px;background:var(--surface);color:var(--text);border:1px solid var(--line-strong);box-shadow:0 16px 40px rgba(20,35,90,.25)}
+.leaflet-popup-content{margin:14px 16px;font-family:var(--font-body)}
+.leaflet-popup-tip{background:var(--surface);box-shadow:none;border:1px solid var(--line-strong)}
+.leaflet-container a.leaflet-popup-close-button{color:var(--text-2)}
+.pop-t{font-family:var(--font-display);font-size:1rem;font-weight:500;display:block}
+.pop-m{display:block;margin:5px 0 7px;font:500 var(--fs-11)/1.6 var(--font-body);color:var(--accent)}
+.pop-n{font-size:var(--fs-12);line-height:1.65;color:var(--text-2)}
+.pinwrap{background:none;border:none}
+.vpin{display:block;width:14px;height:14px;border-radius:50%;background:var(--accent);border:2px solid #E8E0D2;box-shadow:0 0 0 1.5px var(--accent-90),0 2px 10px rgba(14,29,97,.3)}
+
+/* ============ CAPABILITIES ============ */
+.legend{border:1px solid var(--line-strong);outline:1px solid var(--line);outline-offset:5px;background:var(--surface)}
+.legend-head{display:flex;justify-content:space-between;gap:12px;padding:15px 24px;border-bottom:1px solid var(--line-strong);font:500 var(--fs-13)/1.6 var(--font-body)}
+.legend-head span:last-child{color:var(--text-3)}
+.leg-group{display:grid;grid-template-columns:210px 1fr;gap:18px;padding:24px;border-bottom:1px solid var(--line)}
+.leg-group:last-child{border-bottom:0}
+.leg-group h3{font:600 var(--fs-13)/1.8 var(--font-body);color:var(--text-2);padding-top:5px}
+.leg-list{list-style:none;display:flex;flex-wrap:wrap;gap:8px 28px}
+.leg-item{display:inline-flex;align-items:center;gap:10px;padding:5px 2px;font-size:var(--fs-13);cursor:default;color:var(--text-2);transition:color .25s}
+.leg-item svg{width:30px;height:18px;overflow:visible}
+.leg-item svg *{fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;transition:stroke .25s}
+.leg-item:hover{color:var(--accent)}
+.leg-item.dashy:hover svg path,.leg-item.dashy:hover svg circle{animation:march .5s linear infinite}
+@keyframes march{to{stroke-dashoffset:-8.4}}
+@media(max-width:720px){.leg-group{grid-template-columns:1fr;gap:10px;padding:20px}}
+
+/* ============ EXPERIENCE & EDUCATION ============ */
+.traverse{--tpad:clamp(30px,4.5vw,56px);position:relative;max-width:880px;padding-left:var(--tpad)}
+.t-rail{position:absolute;left:6px;top:6px;bottom:6px;width:2px}
+.t-rail i{position:absolute;top:0;left:1px;height:0;width:0;border-left:1.5px dashed var(--accent-70);opacity:.7;transition:height 1.9s var(--ease) .25s}
+.traverse.on .t-rail i{height:100%}
+.t-entry{position:relative;display:grid;grid-template-columns:150px minmax(0,1fr) auto;gap:clamp(16px,3vw,44px);padding:30px 0;border-top:1px solid var(--line)}
+.t-entry:first-of-type{border-top:0;padding-top:6px}
+.t-node{position:absolute;left:calc(7px - var(--tpad));top:37px;width:11px;height:11px;border-radius:50%;background:var(--bg);border:2px solid var(--accent);transform:translateX(-50%) scale(.3);opacity:0;transition:opacity .5s var(--ease),transform .5s var(--ease)}
+.t-entry:first-of-type .t-node{top:13px}
+.t-entry:nth-of-type(2) .t-node{transition-delay:.35s}
+.t-entry:nth-of-type(3) .t-node{transition-delay:.55s}
+.traverse.on .t-node{opacity:1;transform:translateX(-50%) scale(1)}
+.t-when{font:500 var(--fs-12)/2 var(--font-body);color:var(--text-3);padding-top:5px}
+.t-what h3{font-size:1.3rem;font-weight:500}
+.t-org{margin:7px 0 12px;font:500 var(--fs-12)/1.7 var(--font-body);color:var(--text-3)}
+.t-what p{max-width:58ch;line-height:1.7;color:var(--text-2);font-size:var(--fs-15)}
+.t-where{padding-top:5px;text-align:right;font:500 var(--fs-11)/2 var(--font-body);color:var(--text-3);font-variant-numeric:tabular-nums}
+@media(max-width:720px){.t-entry{grid-template-columns:1fr}.t-where{display:none}}
+
+/* ============ ABOUT ============ */
+.profile-grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(32px,5vw,84px)}
+.overline+.prof-lead{margin-top:18px}
+.prof-lead{font-family:var(--font-display);font-size:clamp(1.35rem,2.2vw,1.75rem);line-height:1.42;letter-spacing:-.005em;font-weight:500}
+.prof-lead em{font-style:normal;color:var(--accent)}
+.prof-sign{display:flex;align-items:center;gap:12px;margin-top:24px;font:500 var(--fs-12)/1.7 var(--font-body);color:var(--text-3)}
+.prof-sign::before{content:"";width:30px;height:1px;background:var(--line-strong)}
+.prof-copy p{margin-bottom:1.25em;line-height:1.8;color:var(--text-2);font-size:var(--fs-15)}
+.prof-copy p b{color:var(--text);font-weight:600}
+.stats{margin-top:38px;border-top:1px solid var(--line-strong)}
+.stat{display:flex;align-items:baseline;justify-content:space-between;gap:16px;padding:16px 2px;border-bottom:1px solid var(--line)}
+.stat-num{font-family:var(--font-display);font-size:clamp(1.8rem,3.2vw,2.6rem);font-weight:500;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+.stat-label{font:500 var(--fs-12)/1.7 var(--font-body);color:var(--text-3);text-align:right}
+.status-box{margin-top:32px;padding:16px 20px;border:1px solid var(--line-strong);background:var(--surface);font-size:var(--fs-13);line-height:2;color:var(--text-2)}
+.status-box p+p{margin-top:2px}
+.status-box b{color:var(--text);font-weight:600}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--accent);margin-right:9px}
+
+/* ============ CONTACT ============ */
+.cta{text-align:center;padding-block:clamp(100px,14vw,170px)}
+.cta .overline{display:block}
+.cta-title{font-size:clamp(2.5rem,6.5vw,5.2rem);line-height:1.04;letter-spacing:-.02em;text-wrap:balance;font-weight:600;margin-top:14px}
+.cta-mail{display:inline-flex;align-items:center;gap:14px;margin-top:36px;padding-bottom:9px;font:600 clamp(1rem,2.1vw,1.3rem)/1.4 var(--font-body);text-decoration:none;position:relative}
+.cta-mail::after{content:"";position:absolute;left:0;bottom:0;height:2px;width:100%;background:var(--accent);transform:scaleX(.22);transform-origin:left;transition:transform .6s var(--ease)}
+.cta-mail:hover::after{transform:scaleX(1)}
+.cta-mail svg{transition:transform .4s var(--ease);color:var(--accent)}
+.cta-mail:hover svg{transform:translate(4px,-4px)}
+.cta-note{margin-top:28px;font:400 var(--fs-12)/1.9 var(--font-body);color:var(--text-3)}
+
+/* ============ FOOTER ============ */
+footer{background:#DED3BC;border-top:1px solid var(--line);color:var(--text);padding:34px 0 26px}
+.f-row{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.f-top{padding-bottom:22px;border-bottom:1px solid var(--line);font:400 var(--fs-12)/1.8 var(--font-body);font-variant-numeric:tabular-nums}
+.f-links{display:flex;gap:22px}
+.f-bottom{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;padding-top:18px;font:400 var(--fs-11)/1.8 var(--font-body);color:var(--text-3)}
+.f-sym{display:inline-flex;align-items:center;gap:18px}
+.f-sym span{display:inline-flex;align-items:center;gap:7px}
+
+/* ============ FIXED INSTRUMENTS ============ */
+.scalebar{position:fixed;left:22px;bottom:20px;z-index:80;font:500 var(--fs-11)/1.6 var(--font-body);color:var(--text-3);font-variant-numeric:tabular-nums}
+.sb-track{position:relative;width:172px;height:6px;margin-top:6px;border:1px solid var(--line)}
+.sb-track i{position:absolute;top:0;bottom:0;width:1px;background:var(--line)}
+.sb-fill{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--accent)}
+.north{position:fixed;right:22px;bottom:20px;z-index:80;width:46px;height:46px;border-radius:50%;border:1px solid var(--line-strong);background:var(--surface);cursor:pointer;display:grid;place-items:center;transition:border-color .3s,background .3s}
+.north:hover{border-color:var(--accent-55);background:var(--surface-2)}
+.north svg{width:20px;height:20px;color:var(--text)}
+@media(max-width:860px){.scalebar,.north{display:none}}
+
+/* ============ CONTACT — orbital survey globe (three.js; static fallback) ============ */
+.orb{margin:clamp(60px,8vw,100px) auto 0;width:min(540px,88vw)}
+.orb-frame{position:relative;background:var(--surface);border:1px solid var(--line-strong);outline:1px solid var(--line);outline-offset:6px}
+#globe3d{width:100%;aspect-ratio:1;display:block;cursor:grab;touch-action:pan-y}
+#globe3d.grabbing{cursor:grabbing}
+.orb-cap{display:flex;justify-content:space-between;gap:10px;padding:11px 15px;border-top:1px solid var(--line);font:600 var(--fs-12)/1.6 var(--font-body);color:var(--text-2)}
+
+/* TerraFolds live 3-D preview overlays the sheet frame (transparent, non-interactive) */
+#sheet3d{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+
+/* pointer tilt depth (JS phases: .tilting follows the cursor, .settling eases back) */
+[data-tilt].tilting{transition:transform .1s linear}
+[data-tilt].settling{transition:transform .55s var(--ease)}
+
+/* ============ RESPONSIVE ============ */
+@media(max-width:899px){
+  #hero{height:auto;min-height:100svh;padding-block:112px 84px}
+  .hero-grid{grid-template-columns:1fr;gap:48px}
+  .hero-portrait{justify-self:center;width:min(100%,360px);margin-top:6px}
+  .work-grid{grid-template-columns:1fr}
+  .sheet-panel{display:none}
+  .pj-fold{display:block}
+  .pj-fold-in{padding:2px 8px 20px 8px}
+  .feat-grid{grid-template-columns:1fr;gap:40px}
+  .feat-visual{order:-1}
+  .log-grid{grid-template-columns:1fr}
+  .map-frame{order:-1}
+  .profile-grid{grid-template-columns:1fr}
+}
+@media(max-width:1180px),(max-height:800px){.hero-hud{display:none}}
+@media(max-width:760px){.cv-meta{display:none}}
+@media(max-width:600px){.brand{gap:7px}.brand .bn-full{display:none}.brand .bn-short{display:inline}}
+@media (prefers-reduced-motion:reduce){
+  .reduced [data-reveal]{opacity:1!important;transform:none!important;transition:none!important}
+  .reduced .t-rail i{height:100%!important}
+  .reduced .t-node{opacity:1!important;transform:translateX(-50%) scale(1)!important}
+  .reduced .feat-c{transition:none}
+  .reduced .portrait-media img{transition:none;transform:none}
+  .reduced .portrait-frame.loaded .portrait-media::after{display:none}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#work">Skip to content</a>
+<div class="grid-layer" aria-hidden="true"></div>
+
+<!-- ===================== HEADER ===================== -->
+<header id="siteHeader">
+  <a class="brand" href="#hero" aria-label="Back to top — Saboor Hussain">
+    <svg viewBox="0 0 14 14" aria-hidden="true"><path d="M7 .8 10.6 12 7 9.5 3.4 12Z" fill="currentColor"/></svg>
+    <span class="bn-full">Saboor&nbsp;Hussain</span><span class="bn-short">S.H.</span>
+  </a>
+  <nav aria-label="Primary">
+    <a href="#work">Work</a>
+    <a href="#log">Field&nbsp;log</a>
+    <a href="#profile">About</a>
+    <a href="#contact">Contact</a>
+  </nav>
+</header>
+
+<main>
+  <!-- ===================== HERO — name + actions left · portrait right ===================== -->
+  <section id="hero" aria-label="Introduction">
+    <canvas id="topo" aria-hidden="true"></canvas>
+    <div class="hero-inner">
+      <div class="hero-grid">
+        <div class="hero-copy">
+          <p class="hero-kicker" style="--fd:.18s">Geographer and geospatial application developer</p>
+          <!-- ▼ EDIT YOUR NAME (two lines) -->
+          <h1>
+            <span class="line"><span class="line-inner">SABOOR</span></span>
+            <span class="line"><span class="line-inner">HUSSAIN.</span></span>
+          </h1>
+          <p class="hero-tag" style="--fd:.5s">GIS professional with practical experience in <em>telecom infrastructure</em> surveying, OFC duct and handhole mapping, spatial-data digitization and road network GIS.</p>
+          <div class="hero-actions" style="--fd:.62s">
+            <a class="btn" href="#work">
+              See selected work
+              <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h10M9.5 4.5 13 8l-3.5 3.5"/></svg>
+            </a>
+            <a class="btn btn-ghost" id="cvLink" href="assets/Saboor-Hussain-CV.pdf" download="Saboor-Hussain-CV.pdf">
+              Download CV
+              <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v9m0 0 3.5-3.5M8 11 4.5 7.5M2.5 13.5h11"/></svg>
+            </a>
+            <span class="cv-meta">PDF</span>
+          </div>
+        </div>
+
+        <figure class="hero-portrait fade-in" style="--fd:.46s">
+          <div class="portrait-frame" id="pFrame" data-tilt="2.5">
+            <i class="regtick tl" aria-hidden="true"></i><i class="regtick tr" aria-hidden="true"></i>
+            <i class="regtick bl" aria-hidden="true"></i><i class="regtick br" aria-hidden="true"></i>
+            <div class="portrait-media">
+              <div class="portrait-ph" id="pPh">
+                <svg viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
+                  <ellipse cx="60" cy="106" rx="40" ry="7" stroke-dasharray="3 4" opacity=".55"/>
+                  <path d="M30 102c3-20 13-30 30-30s27 10 30 30"/>
+                  <circle cx="60" cy="46" r="17"/>
+                  <path d="M43 40c4-6 10-9 17-9s13 3 17 9" stroke-dasharray="4 3"/>
+                  <path d="M96 22h8M100 18v8" stroke="#B89A5A" stroke-width="1.4"/>
+                </svg>
+                <strong>Your portrait here</strong>
+                <small>assets/portrait.jpg</small>
+              </div>
+              <img id="pImg" alt="Portrait of Saboor Hussain" hidden>
+            </div>
+            <figcaption class="portrait-cap"><span>Portrait</span><span>Fig. 01</span></figcaption>
+          </div>
+          <div class="owner-row" id="ownerRow">
+            <span>Owner:</span>
+            <button type="button" id="pUpload">Replace photo</button>
+            <button type="button" id="cvUpload">Preview CV</button>
+            <button type="button" id="ownerReset" hidden>Reset</button>
+          </div>
+          <input type="file" id="pFile" accept="image/*" hidden>
+          <input type="file" id="cvFile" accept="application/pdf,.pdf" hidden>
+        </figure>
+      </div>
+    </div>
+    <div class="hero-hud" style="--fd:.9s" aria-hidden="true">
+      Cursor position — WGS 84
+      <strong id="hudCoords">24.8600° N · 67.0000° E</strong>
+      <span class="live">● live</span>
+    </div>
+    <div id="wpLayer" aria-hidden="true"></div>
+  </section>
+
+  <!-- ===================== 01 · WORK ===================== -->
+  <section id="work">
+    <div class="container">
+      <header class="sec-head" data-reveal>
+        <p class="overline">Selected work</p>
+        <h2 class="sec-title">From raw imagery to working tools.</h2>
+      </header>
+      <div class="work-grid">
+        <div data-reveal>
+          <ul id="projList"></ul>
+          <noscript><ul><li>Telecom GIS Platform — secure Django/GeoDjango web portal for telecom infrastructure mapping and field operations</li><li>FloodScope Lite — Sentinel-1 SAR flood-change mapping (working prototype)</li><li>HeatScope — Urban heat-risk mapping for Karachi (development project)</li></ul></noscript>
+        </div>
+        <aside class="sheet-panel" data-reveal style="--d:.15s">
+          <div class="sheet-frame" data-tilt="3">
+            <i class="regtick tl" aria-hidden="true"></i><i class="regtick tr" aria-hidden="true"></i>
+            <i class="regtick bl" aria-hidden="true"></i><i class="regtick br" aria-hidden="true"></i>
+            <canvas id="sheetCanvas" width="1000" height="740"></canvas>
+            <canvas id="sheet3d" hidden aria-hidden="true"></canvas>
+          </div>
+          <div class="sheet-info">
+            <div class="si-top"><span id="siCount"></span><span class="si-status" id="siStatus"></span></div>
+            <div id="sheetInfo"></div>
+            <span class="sr-only" id="srSheet" aria-live="polite"></span>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== FEATURED · FLOODSCOPE LITE ===================== -->
+  <section id="featured" aria-label="Featured project — FloodScope Lite">
+    <div class="container">
+      <header class="sec-head" data-reveal>
+        <p class="overline">Featured project</p>
+        <h2 class="sec-title">From radar echo to flood extent.</h2>
+      </header>
+      <div class="feat-pin">
+        <div class="feat-grid">
+          <div class="feat-steps" data-reveal>
+            <div class="feat-step is-active">
+              <span class="fs-n">01</span>
+              <div><h3>Acquisition</h3><p>A Sentinel-1 SAR scene is pre-processed and speckle-filtered, turning radar backscatter into a clean, cloud-piercing image of the surface.</p></div>
+            </div>
+            <div class="feat-step">
+              <span class="fs-n">02</span>
+              <div><h3>Detection</h3><p>Thresholding separates smooth open water from land, delineating the surface-water extent as clean polygons ready for analysis.</p></div>
+            </div>
+            <div class="feat-step">
+              <span class="fs-n">03</span>
+              <div><h3>Change</h3><p>Comparing the baseline extent against the detected extent highlights new and persistent water — the core of the flood-change product.</p></div>
+            </div>
+            <p class="feat-note">Synthetic preview rendered in-browser to illustrate the method — not satellite imagery, and not live data.</p>
+          </div>
+          <div class="feat-visual" data-reveal style="--d:.12s">
+            <div class="feat-stage" data-tilt="2">
+              <i class="regtick tl" aria-hidden="true"></i><i class="regtick tr" aria-hidden="true"></i>
+              <i class="regtick bl" aria-hidden="true"></i><i class="regtick br" aria-hidden="true"></i>
+              <canvas class="feat-c" id="featC1" width="1200" height="750"></canvas>
+              <canvas class="feat-c" id="featC2" width="1200" height="750"></canvas>
+              <canvas class="feat-c is-on" id="featC3" width="1200" height="750"></canvas>
+              <noscript><p style="position:absolute;inset:0;display:grid;place-items:center;padding:24px;color:#6B76A4">Enable JavaScript to view the process visual.</p></noscript>
+              <div class="feat-read"><b id="featStage">Stage 1 of 3 — raw backscatter</b><span>Synthetic — C-band illustrative</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== 02 · FIELD LOG ===================== -->
+  <section id="log">
+    <div class="container">
+      <header class="sec-head" data-reveal>
+        <p class="overline">Field log</p>
+        <h2 class="sec-title">Where the work happens.</h2>
+      </header>
+      <div class="log-grid">
+        <div data-reveal>
+          <ol id="placeList"></ol>
+          <p class="map-credit">Basemap © Esri, HERE, Garmin · Web Mercator EPSG:3857 · keyless, no tracking</p>
+        </div>
+        <div class="map-frame" data-reveal style="--d:.12s">
+          <div id="fieldmap" aria-label="Interactive map of study areas and field locations"></div>
+          <div class="map-hint" id="mapHint">Scroll locked — click map to enable wheel zoom</div>
+          <div class="map-fallback">Map unavailable offline — all locations are listed beside this frame.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== 03 · CAPABILITIES ===================== -->
+  <section id="capabilities">
+    <div class="container">
+      <header class="sec-head" data-reveal>
+        <p class="kicker"><span class="k-idx">03</span><span>Capabilities</span></p>
+        <h2 class="sec-title">The kit, in <em>symbology.</em></h2>
+      </header>
+      <div class="legend" data-reveal>
+        <header class="legend-head"><span>Legend</span><span>Symbols at 1:1</span></header>
+        <div id="legendGroups"><noscript><p style="padding:24px">Enable JavaScript to view the capability legend.</p></noscript></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== 04 · TRAVERSE ===================== -->
+  <section id="traverse">
+    <div class="container">
+      <header class="sec-head" data-reveal>
+        <p class="overline">Experience &amp; education</p>
+        <h2 class="sec-title">The route so far.</h2>
+      </header>
+      <!-- ▼ EDIT: replace with your real organisations, titles and dates -->
+      <div class="traverse" data-reveal>
+        <div class="t-rail" aria-hidden="true"><i></i></div>
+        <article class="t-entry">
+          <span class="t-node" aria-hidden="true"></span>
+          <div class="t-when">Jun 2025 — Present</div>
+          <div class="t-what">
+            <h3>GIS Surveyor</h3>
+            <p class="t-org">Cyber Internet Services (Pvt.) Ltd. (Cybernet) · Karachi, Pakistan</p>
+            <p>Conducted field surveys of underground optical fibre cable infrastructure, including OFC ducts and handholes. Collected geographic coordinates and field observations using GPS and survey notes, and digitized surveyed telecom infrastructure in ArcGIS.</p>
+          </div>
+          <div class="t-where">24.86° N<br>67.00° E</div>
+        </article>
+        <article class="t-entry">
+          <span class="t-node" aria-hidden="true"></span>
+          <div class="t-when">Nov 2024 — Jun 2025</div>
+          <div class="t-what">
+            <h3>Junior GIS Analyst</h3>
+            <p class="t-org">Engineering Consultants International Limited (ECIL) · Karachi, Pakistan</p>
+            <p>Worked on GIS projects for RTA Dubai and SRTA Sharjah, including road network spatial datasets and Pavement Management System (PMS) and Linear Referencing System (LRS) data. Performed chainage, point-on-line and spatial analysis operations using ArcMap 10.8, ArcGIS Pro, QGIS, Trimble, ArcGIS ModelBuilder and Python.</p>
+          </div>
+          <div class="t-where">24.86° N<br>67.00° E</div>
+        </article>
+        <article class="t-entry">
+          <span class="t-node" aria-hidden="true"></span>
+          <div class="t-when">Jun 2026 — Aug 2026</div>
+          <div class="t-what">
+            <h3>Backend Development Intern</h3>
+            <p class="t-org">DevSphere · Remote Backend Development Internship</p>
+            <p>Completed a remote backend development internship. Built a backend management system using Python, FastAPI and MySQL, with REST APIs, JWT authentication, CRUD operations and database integration. Tested endpoints in Postman.</p>
+          </div>
+          <div class="t-where">24.86° N<br>67.00° E</div>
+        </article>
+        <article class="t-entry">
+          <span class="t-node" aria-hidden="true"></span>
+          <div class="t-when">Education</div>
+          <div class="t-what">
+            <h3>M.Sc. Geography (2024) · B.Sc. (Hons) Geography</h3>
+            <p class="t-org">University of Karachi</p>
+            <p>CGPA 3.28/4.00 (76.5%). University of Karachi English Proficiency Certificate.</p>
+          </div>
+          <div class="t-where">24.86° N<br>67.00° E</div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== 05 · PROFILE ===================== -->
+  <section id="profile">
+    <div class="container">
+      <div class="profile-grid">
+        <div data-reveal>
+          <p class="overline">About</p>
+          <h2 class="prof-lead">Satellite data is only as valuable as the decisions it enables — I build the maps and tools that <em>close that gap.</em></h2>
+          <p class="prof-sign">Saboor Hussain — Karachi, Pakistan</p>
+        </div>
+        <div data-reveal style="--d:.12s">
+          <div class="prof-copy">
+            <p>GIS professional with practical experience in telecom infrastructure surveying, OFC duct and handhole mapping, spatial-data digitization and road network GIS. Currently a GIS Surveyor at Cybernet, Karachi.</p>
+            <p>My GIS work includes a Django/GeoDjango telecom GIS platform, the <b>FloodScope Lite</b> working prototype and the <b>HeatScope</b> development project.</p>
+          </div>
+          <div class="stats" data-reveal data-count-group>
+            <div class="stat"><span class="stat-num" data-count="3" data-pad="1">00</span><span class="stat-label">Projects &amp; prototypes</span></div>
+            <div class="stat"><span class="stat-num" data-count="2" data-pad="1">00</span><span class="stat-label">Flagship tools</span></div>
+            <div class="stat"><span class="stat-num">24.8607</span><span class="stat-label">Base latitude — N</span></div>
+            <div class="stat"><span class="stat-num">67.0011</span><span class="stat-label">Base longitude — E</span></div>
+          </div>
+          <div class="status-box">
+            <p><span class="dot" aria-hidden="true"></span>Open to GIS surveying and GIS analyst roles, and freelance GIS work.</p>
+            <p>Datum WGS 84 — base Karachi, Pakistan — UTM zone 42N.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== 06 · CONTACT ===================== -->
+  <section id="contact" class="cta">
+    <div class="container">
+      <p class="overline" data-reveal>Contact</p>
+      <h2 class="cta-title" data-reveal style="--d:.08s">Have data worth mapping?</h2>
+      <!-- ▼ EDIT: your real email -->
+      <a class="cta-mail" href="mailto:saboorhussain00024@gmail.com" data-reveal style="--d:.16s">
+        saboorhussain00024@gmail.com
+        <svg width="20" height="20" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 13 13 3M5.5 3H13v7.5"/></svg>
+      </a>
+      <p class="cta-note" data-reveal style="--d:.24s">PKT (UTC+5) · CV on this page</p>
+      <figure class="orb" data-reveal style="--d:.3s">
+        <div class="orb-frame">
+          <i class="regtick tl" aria-hidden="true"></i><i class="regtick tr" aria-hidden="true"></i>
+          <i class="regtick bl" aria-hidden="true"></i><i class="regtick br" aria-hidden="true"></i>
+          <canvas id="globe3d" aria-hidden="true"></canvas>
+          <figcaption class="orb-cap"><span>Survey network — WGS 84</span><span>Drag to rotate</span></figcaption>
+        </div>
+      </figure>
+    </div>
+  </section>
+</main>
+
+<!-- ===================== FOOTER ===================== -->
+<footer>
+  <div class="container">
+    <div class="f-row f-top">
+      <span>© <span id="yy">2026</span> Saboor Hussain — Karachi, Pakistan — 24.8607° N / 67.0011° E</span>
+      <div class="f-links">
+        <!-- ▼ EDIT: your real links -->
+        <a href="mailto:saboorhussain00024@gmail.com">Email
+          <svg width="9" height="9" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 13 13 3M5.5 3H13v7.5"/></svg></a>
+        <a href="https://www.linkedin.com/in/saboor-h5" target="_blank" rel="noopener">LinkedIn
+          <svg width="9" height="9" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 13 13 3M5.5 3H13v7.5"/></svg></a>
+      </div>
+    </div>
+    <div class="f-row f-bottom">
+      <span class="f-sym" aria-hidden="true">
+        <span><svg width="9" height="9" viewBox="0 0 10 10"><path d="M5 .8 9.2 9.2H.8Z" fill="none" stroke="currentColor"/></svg>Base camp</span>
+        <span><svg width="9" height="9" viewBox="0 0 10 10"><circle cx="5" cy="5" r="3.4" fill="none" stroke="currentColor"/><circle cx="5" cy="5" r="1" fill="currentColor"/></svg>Study area</span>
+        <span><svg width="26" height="5" viewBox="0 0 26 5"><path d="M1 2.5h24" stroke="currentColor" stroke-dasharray="4 3"/></svg>Field route</span>
+      </span>
+      <span>WGS 84 — EPSG:3857</span>
+    </div>
+  </div>
+</footer>
+
+<!-- fixed instruments -->
+<div class="scalebar" aria-hidden="true">
+  <span id="sbLabel">Scroll 00%</span>
+  <div class="sb-track">
+    <i style="left:25%"></i><i style="left:50%"></i><i style="left:75%"></i><i style="right:0"></i>
+    <div class="sb-fill" id="sbFill"></div>
+  </div>
+</div>
+<button class="north" id="northBtn" aria-label="Due north — back to top">
+  <svg id="northSvg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+    <path d="M10 2.5 13 15l-3-2.6L7 15Z" fill="currentColor" stroke="none"/><path d="M10 17.5v-1"/>
+  </svg>
+</button>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+/* =====================================================================
+   IVORY SURVEY — portfolio engine · 60/30/10 experiment
+===================================================================== */
+(function(){
+"use strict";
+const $=(s,c=document)=>c.querySelector(s), $$=(s,c=document)=>[...c.querySelectorAll(s)];
+const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.classList.contains('reduced');
+const fine=matchMedia('(hover:hover) and (pointer:fine)').matches;
+const hasGsap=!!(window.gsap&&window.ScrollTrigger);
+const pad2=n=>String(n).padStart(2,'0');
+const ARROW='<svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 13 13 3M5.5 3H13v7.5"/></svg>';
+const LIME='#B89A5A',BGK='#E8E0D2';
+const limeA=a=>'rgba(184,154,90,'+a+')';
+const sageA=a=>'rgba(14,29,97,'+a+')';
+const paleA=a=>'rgba(14,29,97,'+a+')';
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function hash3(x,y,z){let h=Math.imul(x,374761393)^Math.imul(y,668265263)^Math.imul(z,144066263);h=Math.imul(h^h>>>13,1274126177);h^=h>>>16;return (h>>>0)/4294967296}
+function vnoise(x,y,z){
+  const xi=Math.floor(x),yi=Math.floor(y),zi=Math.floor(z);
+  const xf=x-xi,yf=y-yi,zf=z-zi;
+  const u=xf*xf*(3-2*xf),v=yf*yf*(3-2*yf),w=zf*zf*(3-2*zf);
+  const c000=hash3(xi,yi,zi),c100=hash3(xi+1,yi,zi),c010=hash3(xi,yi+1,zi),c110=hash3(xi+1,yi+1,zi);
+  const c001=hash3(xi,yi,zi+1),c101=hash3(xi+1,yi,zi+1),c011=hash3(xi,yi+1,zi+1),c111=hash3(xi+1,yi+1,zi+1);
+  const x00=c000+(c100-c000)*u,x10=c010+(c110-c010)*u,x01=c001+(c101-c001)*u,x11=c011+(c111-c011)*u;
+  const y0=x00+(x10-x00)*v,y1=x01+(x11-x01)*v;
+  return y0+(y1-y0)*w;
+}
+function fbm(x,y,z){let a=1,f=1,s=0,n=0;for(let o=0;o<3;o++){s+=a*(vnoise(x*f,y*f,z*f)*2-1);n+=a;a*=.5;f*=2.05}return s/n}
+
+/* =====================================================================
+   DATA — ▼ THE CONTENT SOURCE OF TRUTH. Edit these arrays + CONFIG.
+===================================================================== */
+const CONFIG={
+  email:'saboorhussain00024@gmail.com',                       /* ▼ EDIT */
+  cvPath:'assets/Saboor-Hussain-CV.pdf'
+};
+const PROJECTS=[                                        /* EDIT: your real projects */
+ {title:'Telecom GIS Platform',tag:'Secure web GIS portal for telecom infrastructure',year:'Web platform',role:'Design & development',stack:'Python · Django · GeoDjango · Leaflet · JavaScript · ArcSDE',data:'Fibre network datasets (ArcSDE)',coords:'24.86° N · 67.00° E — Karachi and regional datasets',scale:'25 000',motif:'route',status:'Web platform',seed:11,
+  desc:'A secure, role-based web portal for telecom infrastructure. Admins, supervisors and field workers have different access, and admins manage users through an Admin Panel. Field operations include Civil Work and Vigilance Inspection forms with list, map and summary views, a Field Data Map of daily reports, and site photo uploads stored by date and city. The Network Map shows fibre infrastructure from an ArcSDE database, including handholes, ducts and feature classes across city and regional datasets.'},
+ {title:'FloodScope Lite',tag:'Sentinel-1 SAR flood-extent mapping',year:'Prototype',role:'Design, analysis & development',stack:'Google Earth Engine · Sentinel-1 SAR · Python · FastAPI · Leaflet',data:'Sentinel-1 SAR; JRC Global Surface Water',coords:'27.70° N · 68.70° E — Indus Plain',scale:'500 km² AOI',motif:'sar',status:'Working prototype',seed:23,
+  desc:'A satellite-based flood-extent mapping prototype using Sentinel-1 SAR imagery. It flags change using a -3 dB backscatter threshold on same-orbit passes over an area of interest of approximately 500 km², and masks permanent water using JRC Global Surface Water occurrence of 90% or higher. It is a prototype, not an operational flood warning system.'},
+ {title:'HeatScope',tag:'Urban heat-island and heat-risk mapping',year:'In development',role:'Design, analysis & development',stack:'Google Earth Engine · Landsat 8/9 · Sentinel-2 · Python · FastAPI · Leaflet',data:'Landsat 8/9 thermal; Sentinel-2',coords:'24.86° N · 67.00° E — Karachi',scale:'50 000',motif:'thermal',status:'Development project',seed:35,
+  desc:'A project in development for urban heat-island analysis and heat-risk mapping in Karachi. Planned components include land surface temperature, NDVI, water-related indices and urban heat-risk classification; not all components are implemented yet.'}
+];
+const PLACES=[                                          /* ▼ EDIT: your real study areas (coordinates are real city coords) */
+ {name:'Base Camp — Karachi',type:'Home base',coord:[24.8607,67.0011],meta:'24.8607° N · 67.0011° E',base:true,note:'Base camp. Data, maps and deployments begin here.'},
+ {name:'Terrain Datasets — Hunza Valley',type:'Terrain & glacier',coord:[36.45,74.65],meta:'36.45° N · 74.65° E',note:'DEM and glacier-snout mapping exercises in the Karakoram headwaters.'},
+ {name:'Open Mapping — Islamabad',type:'Community mapping',coord:[33.6844,73.0479],meta:'33.68° N · 73.05° E',note:'OpenStreetMap editathons and field-collection drills — open data as infrastructure.'},
+ {name:'Coastal Watch — Gwadar',type:'Coastline monitor',coord:[25.1264,62.3225],meta:'25.13° N · 62.32° E',note:'Shoreline-change imagery review along the Makran coast.'}
+];
+const SYM={
+ solid:'<path d="M2 9h26"/>',
+ dashed:'<path d="M2 9h26" stroke-dasharray="5 4"/>',
+ dotted:'<path d="M2 9h26" stroke-dasharray="0.1 5.2" stroke-width="2.4"/>',
+ double:'<path d="M2 6.5h26M2 11.5h26"/>',
+ rings:'<circle cx="15" cy="9" r="3.2"/><circle cx="15" cy="9" r="7.5" stroke-dasharray="3 3"/>',
+ tri:'<path d="M15 3.5 24 14.5H6Z"/>',
+ diam:'<path d="M15 3l7 6-7 6-7-6Z"/>',
+ square:'<rect x="9.5" y="3.5" width="11" height="11"/>',
+ circdot:'<circle cx="15" cy="9" r="6"/><circle cx="15" cy="9" r="1.7" style="fill:currentColor;stroke:none"/>',
+ cross:'<path d="M9 9h12M15 3v12"/>',
+ wave:'<path d="M2 9c4-6 7-6 11 0s7 6 13 0"/>',
+ hatch:'<path d="M7 3v12M13 3v12M19 3v12M25 3v12"/>',
+ zig:'<path d="M2 13.5l5-8 5 8 5-8 5 8 4.5-7"/>',
+ arrow:'<path d="M2 9h21m0 0-5-4.2M23 9l-5 4.2"/>',
+ dashcirc:'<circle cx="15" cy="9" r="6" stroke-dasharray="3.5 3.2"/>'
+};
+const LEGEND=[                                          /* EDIT: verified toolkit only */
+ {n:'I',t:'GIS & telecom',items:[['ArcGIS Pro','square'],['ArcMap 10.8','rings'],['QGIS','circdot'],['ArcGIS ModelBuilder','dashed'],['Trimble GPS','tri'],['OFC & handhole surveys','cross'],['Road network & LRS','solid'],['Telecom infrastructure mapping','diam']]},
+ {n:'II',t:'Remote sensing & WebGIS',items:[['Google Earth Engine','circdot'],['Sentinel-1 SAR','tri'],['Sentinel-2','diam'],['Landsat 8/9','wave'],['Google Earth','rings'],['Leaflet','double'],['JavaScript','solid'],['Django / GeoDjango','hatch']]},
+ {n:'III',t:'Backend & data',items:[['Python','dotted'],['FastAPI','dashed'],['MySQL','square'],['REST APIs','zig'],['JWT authentication','cross'],['CRUD operations','arrow'],['Spatial databases','double']]}
+];
+
+/* toast */
+let toastT;
+function toast(msg){
+  const t=$('#toast');t.textContent=msg;t.classList.add('show');
+  clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),4600);
+}
+
+/* =====================================================================
+   3-D LAYER — three.js: contact globe · TerraFolds terrain · tilt depth.
+   Everything here degrades silently: no WebGL or no CDN → the 2-D art
+   stays exactly as before; prefers-reduced-motion → static frames;
+   offscreen → paused. All geometry is procedural, no data files.
+===================================================================== */
+const hasThree=!!window.THREE;
+const clampN=(v,a,b)=>Math.min(b,Math.max(a,v));
+function ll2v(lat,lon,r){
+  const phi=(90-lat)*Math.PI/180,th=(lon+180)*Math.PI/180;
+  return new THREE.Vector3(-r*Math.sin(phi)*Math.cos(th),r*Math.cos(phi),r*Math.sin(phi)*Math.sin(th));
+}
+
+/* ---- A · contact globe: wireframe Earth carrying the survey network ---- */
+let globeAPI=null;
+function initGlobe(){
+  if(!hasThree)return;
+  const cv=$('#globe3d');if(!cv)return;
+  try{
+    const renderer=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});
+    renderer.setClearColor(0x000000,0);
+    renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));
+    const scene=new THREE.Scene();
+    const cam=new THREE.PerspectiveCamera(38,1,.1,30);
+    cam.position.set(0,0,3.45);
+    const globe=new THREE.Group();
+    globe.rotation.x=.22;
+    const kv=ll2v(PLACES[0].coord[0],PLACES[0].coord[1],1);   /* Karachi faces the camera at load */
+    globe.rotation.y=-Math.atan2(kv.x,kv.z);
+    scene.add(globe);
+    /* body — occludes the far hemisphere so the lines stay legible */
+    globe.add(new THREE.Mesh(new THREE.SphereGeometry(.986,48,36),new THREE.MeshBasicMaterial({color:0xDFD5C2})));
+    /* wire shell + vertex dots */
+    const ico=new THREE.IcosahedronGeometry(1,2);
+    globe.add(new THREE.LineSegments(new THREE.WireframeGeometry(ico),new THREE.LineBasicMaterial({color:0x0E1D61,transparent:true,opacity:.25})));
+    const dotGeo=new THREE.BufferGeometry().setAttribute('position',ico.getAttribute('position'));
+    globe.add(new THREE.Points(dotGeo,new THREE.PointsMaterial({color:0x0E1D61,size:.016,transparent:true,opacity:.5})));
+    /* equator ring */
+    const eq=[];for(let i=0;i<=128;i++){const a=i/128*Math.PI*2;eq.push(new THREE.Vector3(Math.cos(a)*1.004,0,Math.sin(a)*1.004))}
+    globe.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(eq),new THREE.LineBasicMaterial({color:0xB89A5A,transparent:true,opacity:.5})));
+    /* survey markers — base camp larger than the field sites */
+    const fieldPts=[],basePts=[];
+    PLACES.forEach(pl=>{(pl.base?basePts:fieldPts).push(ll2v(pl.coord[0],pl.coord[1],1.008))});
+    globe.add(new THREE.Points(new THREE.BufferGeometry().setFromPoints(fieldPts),new THREE.PointsMaterial({color:0xB89A5A,size:.03,transparent:true,opacity:.95})));
+    globe.add(new THREE.Points(new THREE.BufferGeometry().setFromPoints(basePts),new THREE.PointsMaterial({color:0xCDAD67,size:.055,transparent:true,opacity:1})));
+    /* arcs between consecutive places, with travelling pulses */
+    const curves=[];
+    for(let i=0;i<PLACES.length-1;i++){
+      const va=ll2v(PLACES[i].coord[0],PLACES[i].coord[1],1.002),
+            vb=ll2v(PLACES[i+1].coord[0],PLACES[i+1].coord[1],1.002);
+      const lift=1.08+.30*(va.angleTo(vb)/Math.PI);
+      const mid=va.clone().add(vb).multiplyScalar(.5).normalize().multiplyScalar(lift);
+      curves.push(new THREE.QuadraticBezierCurve3(va,mid,vb));
+      globe.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(curves[i].getPoints(60)),new THREE.LineBasicMaterial({color:0xB89A5A,transparent:true,opacity:.55})));
+    }
+    const pulseGeo=new THREE.BufferGeometry().setAttribute('position',new THREE.Float32BufferAttribute(new Float32Array(curves.length*3),3));
+    globe.add(new THREE.Points(pulseGeo,new THREE.PointsMaterial({color:0xCDAD67,size:.04,transparent:true,opacity:1})));
+    /* drag to rotate with a little inertia; auto-rotate when idle */
+    let dragging=false,lx=0,ly=0,vel=0,dirty=false,vis=true;
+    cv.addEventListener('pointerdown',e=>{dragging=true;lx=e.clientX;ly=e.clientY;vel=0;cv.classList.add('grabbing');try{cv.setPointerCapture(e.pointerId)}catch(err){}});
+    cv.addEventListener('pointermove',e=>{
+      if(!dragging)return;
+      const dx=e.clientX-lx,dy=e.clientY-ly;lx=e.clientX;ly=e.clientY;
+      globe.rotation.y+=dx*.005;
+      globe.rotation.x=clampN(globe.rotation.x+dy*.003,-.5,.7);
+      vel=dx*.005;dirty=true;
+    });
+    const endDrag=()=>{dragging=false;cv.classList.remove('grabbing')};
+    cv.addEventListener('pointerup',endDrag);
+    cv.addEventListener('pointercancel',endDrag);
+    new IntersectionObserver(es=>es.forEach(e=>vis=e.isIntersecting),{threshold:0}).observe(cv);
+    function size(){const w=cv.clientWidth||1;renderer.setSize(w,w,false)}
+    size();
+    addEventListener('resize',size);
+    renderer.render(scene,cam);        /* first paint — also the reduced-motion frame */
+    globeAPI={
+      tick(dt,now){
+        if(!vis||document.hidden)return;
+        if(reduced){if(dirty){renderer.render(scene,cam);dirty=false}return}
+        if(!dragging){globe.rotation.y+=(.10+vel)*dt;vel*=.94}
+        const pp=pulseGeo.getAttribute('position');
+        curves.forEach((c,i)=>{const v=c.getPoint(((now*.00011)+i*.37)%1);pp.setXYZ(i,v.x,v.y,v.z)});
+        pp.needsUpdate=true;
+        renderer.render(scene,cam);
+      }
+    };
+  }catch(err){globeAPI=null}
+}
+
+/* ---- B · TerraFolds sheet: the terrain-atlas preview becomes an actual 3-D model ---- */
+let terrainAPI=null,terrain3dActive=false;
+function showTerrain(want){
+  const cv=$('#sheet3d');
+  want=!!(want&&hasThree&&!reduced&&cv);
+  if(!want){
+    terrain3dActive=false;
+    if(cv)cv.hidden=true;
+    if(terrainAPI)terrainAPI.sleep();
+    return false;
+  }
+  if(!terrainAPI)terrainAPI=buildTerrain(cv);
+  if(!terrainAPI){terrain3dActive=false;return false}
+  cv.hidden=false;
+  terrain3dActive=true;
+  terrainAPI.wake();
+  return true;
+}
+function buildTerrain(cv){
+  try{
+    const renderer=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});
+    renderer.setClearColor(0x000000,0);
+    renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.75));
+    const scene=new THREE.Scene();
+    const cam=new THREE.PerspectiveCamera(34,1000/740,.1,30);
+    cam.position.set(0,1.9,3.05);cam.lookAt(0,-.08,0);
+    const grp=new THREE.Group();scene.add(grp);
+    /* the same fbm that draws the contour hero sculpts this mesh */
+    const SEG=88,S=2.3,geo=new THREE.PlaneGeometry(S,S,SEG,SEG);
+    geo.rotateX(-Math.PI/2);
+    const pos=geo.getAttribute('position');
+    for(let i=0;i<pos.count;i++){
+      const x=pos.getX(i),z=pos.getZ(i);
+      pos.setY(i,fbm(x*.62+5.2,z*.62+9.1,3.1)*.42+fbm(x*1.7+1.3,z*1.7+7.7,6.4)*.11);
+    }
+    grp.add(new THREE.Mesh(geo,new THREE.MeshBasicMaterial({color:0x0E1D61,wireframe:true,transparent:true,opacity:.15})));
+    /* water deck */
+    const water=new THREE.Mesh(new THREE.PlaneGeometry(S*.94,S*.94),new THREE.MeshBasicMaterial({color:0xB89A5A,transparent:true,opacity:.08,side:THREE.DoubleSide}));
+    water.rotation.x=-Math.PI/2;water.position.y=-.16;grp.add(water);
+    const hw=S*.47,edge=[[-hw,-hw],[hw,-hw],[hw,hw],[-hw,hw],[-hw,-hw]].map(p=>new THREE.Vector3(p[0],-.16,p[1]));
+    grp.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(edge),new THREE.LineBasicMaterial({color:0xB89A5A,transparent:true,opacity:.5})));
+    /* marker on the highest vertex */
+    let pk=0,pv=-9;
+    for(let i=0;i<pos.count;i++)if(pos.getY(i)>pv){pv=pos.getY(i);pk=i}
+    grp.add(new THREE.Points(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(pos.getX(pk),pos.getY(pk)+.03,pos.getZ(pk))]),new THREE.PointsMaterial({color:0xCDAD67,size:.05,transparent:true,opacity:.95})));
+    let active=false,vis=false;
+    function size(){
+      const w=cv.clientWidth||1000,h=cv.clientHeight||740;
+      cam.aspect=w/h;cam.updateProjectionMatrix();
+      renderer.setSize(w,h,false);
+    }
+    size();
+    addEventListener('resize',size);
+    new IntersectionObserver(es=>es.forEach(e=>vis=e.isIntersecting),{rootMargin:'80px'}).observe($('#work'));
+    return{
+      wake(){active=true;size();renderer.render(scene,cam)},
+      sleep(){active=false},
+      tick(dt,now){
+        if(!active||!vis||document.hidden)return;
+        grp.rotation.y+=dt*.12;
+        water.position.y=-.16+.022*Math.sin(now*.0009);
+        renderer.render(scene,cam);
+      }
+    };
+  }catch(err){return null}
+}
+
+/* ---- C · pointer tilt — the instrument frames catch a little depth ---- */
+function initTilt(){
+  if(!fine||reduced)return;
+  $$('[data-tilt]').forEach(el=>{
+    const max=parseFloat(el.getAttribute('data-tilt'))||3;
+    let raf=0,settleT;
+    el.addEventListener('pointermove',e=>{
+      const r=el.getBoundingClientRect();
+      const x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;
+      if(!el.classList.contains('tilting'))el.classList.add('tilting');
+      cancelAnimationFrame(raf);
+      raf=requestAnimationFrame(()=>{
+        el.style.transform='perspective(950px) rotateX('+(-y*max).toFixed(2)+'deg) rotateY('+(x*max).toFixed(2)+'deg)';
+      });
+    });
+    el.addEventListener('pointerleave',()=>{
+      cancelAnimationFrame(raf);
+      el.classList.remove('tilting');el.classList.add('settling');
+      el.style.transform='';
+      clearTimeout(settleT);settleT=setTimeout(()=>el.classList.remove('settling'),620);
+    });
+  });
+}
+
+/* =====================================================================
+   OWNER TOOLS — portrait & CV previews (set SHOW_OWNER=false for visitors)
+===================================================================== */
+const SHOW_OWNER=false;                                 /* flip to true while editing your photo/CV previews */
+const LS_P='em.portrait.v1', LS_CV='em.cv.v1';
+const pFrame=$('#pFrame'),pImg=$('#pImg'),pPh=$('#pPh'),pFile=$('#pFile'),cvFile=$('#cvFile'),
+      cvLink=$('#cvLink'),ownerReset=$('#ownerReset');
+let cvLocal=false,cvMissing=false,cvBlobURL=null;
+
+function frameLoaded(){
+  pFrame.classList.add('loaded','fresh');
+  void pFrame.offsetWidth;
+  requestAnimationFrame(()=>pFrame.classList.remove('fresh'));
+}
+pImg.addEventListener('load',()=>{pImg.hidden=false;pPh.classList.add('gone');frameLoaded()});
+pImg.addEventListener('error',()=>{pImg.hidden=true;pImg.removeAttribute('src')});
+function initPortrait(){
+  let stored=null;try{stored=localStorage.getItem(LS_P)}catch(e){}
+  if(stored){pImg.src=stored;ownerReset.hidden=false;return}
+  pImg.src='assets/portrait.jpg';                       /* ▼ ship this file in the repo */
+}
+function imageToDataURL(file,maxSide){
+  maxSide=maxSide||1200;
+  return new Promise((res,rej)=>{
+    const r=new FileReader();
+    r.onerror=rej;
+    r.onload=()=>{
+      const img=new Image();
+      img.onerror=rej;
+      img.onload=()=>{
+        let w=img.naturalWidth,h=img.naturalHeight;
+        const k=Math.min(1,maxSide/Math.max(w,h));
+        w=Math.max(1,Math.round(w*k));h=Math.max(1,Math.round(h*k));
+        const c=document.createElement('canvas');c.width=w;c.height=h;
+        const g=c.getContext('2d');
+        g.fillStyle='#DFD5C2';g.fillRect(0,0,w,h);
+        g.drawImage(img,0,0,w,h);
+        res(c.toDataURL('image/jpeg',.85));
+      };
+      img.src=r.result;
+    };
+    r.readAsDataURL(file);
+  });
+}
+function setCV(href,local){
+  if(cvBlobURL){URL.revokeObjectURL(cvBlobURL);cvBlobURL=null}
+  cvLink.href=href;cvLocal=local;
+  if(local&&href.startsWith('blob:'))cvBlobURL=href;
+  cvLink.setAttribute('download',local?'CV.pdf':'Saboor-Hussain-CV.pdf');
+}
+function initCV(){
+  setCV(CONFIG.cvPath,false);
+  let stored=null;try{stored=localStorage.getItem(LS_CV)}catch(e){}
+  if(stored){setCV(stored,true);ownerReset.hidden=false}
+  try{fetch(CONFIG.cvPath,{method:'HEAD'}).then(r=>{cvMissing=!r.ok}).catch(()=>{})}catch(e){}
+}
+cvLink.addEventListener('click',e=>{
+  if(!cvLocal&&cvMissing){e.preventDefault();toast('CV file not found yet — add assets/Saboor-Hussain-CV.pdf next to index.html and push')}
+});
+if(SHOW_OWNER){
+  $('#pUpload').addEventListener('click',()=>pFile.click());
+  pFile.addEventListener('change',async e=>{
+    const f=e.target.files[0];if(!f)return;
+    try{
+      const d=await imageToDataURL(f);
+      try{localStorage.setItem(LS_P,d)}catch(err){}
+      pImg.src=d;ownerReset.hidden=false;
+      toast('Portrait preview saved on this device — for visitors, add assets/portrait.jpg to the repo');
+    }catch(err){toast('Could not read that image — try a JPG or PNG')}
+    e.target.value='';
+  });
+  $('#cvUpload').addEventListener('click',()=>cvFile.click());
+  cvFile.addEventListener('change',e=>{
+    const f=e.target.files[0];if(!f)return;
+    if(f.type&&f.type!=='application/pdf'){toast('Please pick a PDF file');e.target.value='';return}
+    const r=new FileReader();
+    r.onload=()=>{
+      let stored=false;
+      try{localStorage.setItem(LS_CV,r.result);stored=true}catch(err){}
+      if(stored){setCV(r.result,true);toast('CV preview saved — for visitors, add assets/Saboor-Hussain-CV.pdf to the repo')}
+      else{setCV(URL.createObjectURL(f),true);toast('CV too large to store — preview lasts until reload')}
+      ownerReset.hidden=false;
+    };
+    r.onerror=()=>toast('Could not read that PDF');
+    r.readAsDataURL(f);
+    e.target.value='';
+  });
+  ownerReset.addEventListener('click',()=>{
+    try{localStorage.removeItem(LS_P);localStorage.removeItem(LS_CV)}catch(err){}
+    pImg.removeAttribute('src');pImg.hidden=true;pPh.classList.remove('gone');
+    pFrame.classList.remove('loaded');
+    setCV(CONFIG.cvPath,false);cvMissing=false;
+    ownerReset.hidden=true;
+    toast('Owner previews cleared');
+  });
+}else{$('#ownerRow').hidden=true}
+
+/* =====================================================================
+   HEADER — hide on scroll down, reveal on scroll up + active section
+===================================================================== */
+const header=$('#siteHeader');let ticking=false;
+function updateInstruments(){
+  const max=document.documentElement.scrollHeight-innerHeight;
+  const p=max>0?Math.min(1,scrollY/max):0;
+  $('#sbFill').style.width=(p*100)+'%';
+  $('#sbLabel').textContent='Scroll '+pad2(Math.round(p*100))+'%';
+  $('#northSvg').style.transform='rotate('+(-8+p*16)+'deg)';
+}
+function onScroll(){
+  header.classList.toggle('scrolled',scrollY>32);
+  updateInstruments();
+  ticking=false;
+}
+addEventListener('scroll',()=>{if(!ticking){requestAnimationFrame(onScroll);ticking=true}},{passive:true});
+$('#northBtn').addEventListener('click',()=>scrollTo({top:0,behavior:reduced?'auto':'smooth'}));
+
+const navLinks=$$('#siteHeader nav a');
+/* smooth anchor scrolling (explicit, per-call — never via CSS, see note above) */
+$$('a[href^="#"]').forEach(a=>a.addEventListener('click',e=>{
+  const t=document.querySelector(a.getAttribute('href'));
+  if(!t)return;
+  e.preventDefault();
+  t.scrollIntoView({behavior:reduced?'auto':'smooth',block:'start'});
+}));
+(function(){
+  const io=new IntersectionObserver(es=>{
+    es.forEach(e=>{if(e.isIntersecting)navLinks.forEach(a=>a.classList.toggle('active',a.getAttribute('href')==='#'+e.target.id))});
+  },{rootMargin:'-40% 0px -55% 0px'});
+  ['work','log','profile','contact'].forEach(id=>{const el=document.getElementById(id);if(el)io.observe(el)});
+  new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting)navLinks.forEach(a=>a.classList.remove('active'))})},{rootMargin:'-40% 0px -55% 0px'})
+    .observe(document.getElementById('hero'));
+})();
+
+/* =====================================================================
+   MOTION SYSTEM — GSAP entrance + reveals, with graceful fallbacks.
+   Content is NEVER CSS-hidden unless JS confirmed it can animate it.
+===================================================================== */
+function startCounters(scope){
+  scope.querySelectorAll('.stat-num[data-count]').forEach(el=>{
+    const t=+el.dataset.count,p=el.dataset.pad?2:0,suf=el.dataset.suffix||'';
+    if(reduced){el.textContent=String(t).padStart(p,'0')+suf;return}
+    const t0=performance.now(),D=1400;
+    (function step(now){
+      const k=Math.min(1,(now-t0)/D),e=1-Math.pow(1-k,3);
+      el.textContent=String(Math.round(t*e)).padStart(p,'0')+suf;
+      if(k<1)requestAnimationFrame(step);
+    })(t0);
+  });
+}
+(function(){
+  const cio=new IntersectionObserver(es=>es.forEach(e=>{
+    if(!e.isIntersecting)return;
+    if(e.target.hasAttribute('data-count-group'))startCounters(e.target);
+    cio.unobserve(e.target);
+  }),{threshold:.2});
+  $$('[data-count-group]').forEach(el=>cio.observe(el));
+  /* traverse rail + nodes draw on entry (CSS transition, works with or without GSAP) */
+  new IntersectionObserver((es,obs)=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('on');obs.unobserve(e.target)}}),{threshold:.15})
+    .observe($('.traverse'));
+})();
+
+if(hasGsap&&!reduced){
+  document.documentElement.classList.add('gsap-mode');
+  gsap.registerPlugin(ScrollTrigger);
+  /* hero entrance — masked line reveal, staggered support, one gentle sweep */
+  gsap.from('.line-inner',{yPercent:118,duration:1.2,ease:'power4.out',stagger:.14,delay:.15});
+  gsap.from('.hero-kicker,.hero-tag,.hero-actions',{opacity:0,y:26,duration:1,ease:'power3.out',stagger:.14,delay:.6,clearProps:'transform'});
+  gsap.from('.portrait-frame',{opacity:0,y:34,duration:1.2,ease:'power3.out',delay:.45});
+  gsap.from('.hero-hud',{opacity:0,duration:1,delay:1.15});
+  /* scroll reveals */
+  gsap.set('[data-reveal]',{opacity:0,y:26});
+  ScrollTrigger.batch('[data-reveal]',{start:'top 88%',once:true,onEnter:els=>gsap.to(els,{opacity:1,y:0,duration:1,ease:'power3.out',stagger:.09,overwrite:true})});
+  /* featured pinned sequence — desktop only, skipped for reduced motion */
+  gsap.matchMedia().add('(min-width:900px)',()=>{
+    const cs=[$('#featC1'),$('#featC2'),$('#featC3')],steps=$$('.feat-step'),read=$('#featStage');
+    gsap.set(cs,{autoAlpha:0});gsap.set(cs[0],{autoAlpha:1});
+    let idx=0;
+    const tl=gsap.timeline({scrollTrigger:{
+      trigger:'.feat-pin',start:'top 72px',end:'+=170%',scrub:.5,pin:true,anticipatePin:1,invalidateOnRefresh:true,
+      onUpdate:s=>{const i=Math.min(2,Math.floor(s.progress*3));
+        if(i!==idx){idx=i;read.textContent='Stage '+(i+1)+' of 3 — '+['raw backscatter','surface-water detection','change vs baseline'][i];
+          steps.forEach((st,k)=>st.classList.toggle('is-active',k===i));}}}});
+    tl.to(cs[0],{autoAlpha:0,duration:1,ease:'none'},1)
+      .fromTo(cs[1],{autoAlpha:0},{autoAlpha:1,duration:1,ease:'none'},1)
+      .to(cs[1],{autoAlpha:0,duration:1,ease:'none'},2)
+      .fromTo(cs[2],{autoAlpha:0},{autoAlpha:1,duration:1,ease:'none'},2);
+    return function(){gsap.set(cs,{clearProps:'all'});cs[2].classList.add('is-on')};
+  });
+  addEventListener('load',()=>ScrollTrigger.refresh());
+}else{
+  /* fallback reveals via IntersectionObserver */
+  const io2=new IntersectionObserver(es=>es.forEach(e=>{
+    if(!e.isIntersecting)return;
+    e.target.classList.add('on');io2.unobserve(e.target);
+  }),{threshold:.08,rootMargin:'0px 0px -8% 0px'});
+  $$('[data-reveal]').forEach(el=>io2.observe(el));
+  /* static featured stage: show final frame, all steps active */
+  $$('.feat-step').forEach(s=>s.classList.add('is-active'));
+  $('#featStage').textContent='Stage 3 of 3 — change vs baseline';
+}
+
+/* =====================================================================
+   03 · LEGEND — capabilities as cartographic symbology
+===================================================================== */
+$('#legendGroups').innerHTML=LEGEND.map(g=>
+ '<div class="leg-group"><h3><span>'+g.n+' ·</span>'+g.t+'</h3><ul class="leg-list">'+
+ g.items.map(it=>'<li class="leg-item'+(/^(dash|dot)/.test(it[1])?' dashy':'')+'">'+
+   '<svg viewBox="0 0 30 18" aria-hidden="true">'+SYM[it[1]]+'</svg>'+it[0]+'</li>').join('')+
+ '</ul></div>').join('');
+
+/* =====================================================================
+   HERO — living contour field (marching squares, ivory survey mode)
+===================================================================== */
+const hero=$('#hero'),heroCv=$('#topo'),ctx=heroCv.getContext('2d');
+let W,H,dpr,step=13,nx,ny,field,gridLayer,heroOn=true,tz=2.4;
+const mouse={x:0,y:0,tx:0,ty:0,in:0,tin:0};
+const NS=1/260,K=15;
+const levels=Array.from({length:K},(_,k)=>-1.05+k*(2.1/14));
+const ACCENT_K=7;
+
+function buildGridLayer(){
+  gridLayer=document.createElement('canvas');
+  gridLayer.width=Math.max(1,W*dpr);gridLayer.height=Math.max(1,H*dpr);
+  const g=gridLayer.getContext('2d');g.scale(dpr,dpr);
+  g.strokeStyle=limeA(.14);g.lineWidth=1;g.beginPath();
+  for(let x=150;x<W;x+=150)for(let y=150;y<H;y+=150){g.moveTo(x-5,y);g.lineTo(x+5,y);g.moveTo(x,y-5);g.lineTo(x,y+5)}
+  g.stroke();
+  g.beginPath();
+  for(let x=20;x<W;x+=20){const l=x%100?4:9;g.moveTo(x,0);g.lineTo(x,l);g.moveTo(x,H);g.lineTo(x,H-l)}
+  for(let y=20;y<H;y+=20){const l=y%100?4:9;g.moveTo(0,y);g.lineTo(l,y);g.moveTo(W,y);g.lineTo(W-l,y)}
+  g.strokeStyle=limeA(.2);g.stroke();
+}
+function sizeHero(){
+  dpr=Math.min(devicePixelRatio||1,1.5);
+  W=hero.clientWidth;H=hero.clientHeight;
+  step=Math.max(12,Math.round(W/140));
+  heroCv.width=W*dpr;heroCv.height=H*dpr;
+  heroCv.style.width=W+'px';heroCv.style.height=H+'px';
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  nx=Math.ceil(W/step)+2;ny=Math.ceil(H/step)+2;
+  field=new Float32Array(nx*ny);
+  mouse.x=mouse.tx=W/2;mouse.y=mouse.ty=H/2;
+  buildGridLayer();
+  if(reduced)paintTopo();
+}
+function computeField(){
+  for(let j=0;j<ny;j++){const yy=j*step*NS,row=j*nx;
+    for(let i=0;i<nx;i++)field[row+i]=fbm(i*step*NS,yy,tz);
+  }
+  if(mouse.in>.01){
+    const gx=mouse.x/step,gy=mouse.y/step,sig=150/step,inv=1/(2*sig*sig),amp=.9*mouse.in;
+    const i0=Math.max(0,Math.floor(gx-sig*3)),i1=Math.min(nx-1,Math.ceil(gx+sig*3));
+    const j0=Math.max(0,Math.floor(gy-sig*3)),j1=Math.min(ny-1,Math.ceil(gy+sig*3));
+    for(let j=j0;j<=j1;j++){const dy=j-gy,row=j*nx;
+      for(let i=i0;i<=i1;i++){const dx=i-gx;field[row+i]+=amp*Math.exp(-(dx*dx+dy*dy)*inv)}
+    }
+  }
+}
+function fieldAt(px,py){
+  const gx=Math.min(nx-1.001,Math.max(0,px/step)),gy=Math.min(ny-1.001,Math.max(0,py/step));
+  const i=Math.floor(gx),j=Math.floor(gy),fx=gx-i,fy=gy-j,row=j*nx;
+  const a=field[row+i],b=field[row+i+1],c=field[row+nx+i],d=field[row+nx+i+1];
+  return (a*(1-fx)+b*fx)*(1-fy)+(c*(1-fx)+d*fx)*fy;
+}
+function paintTopo(){
+  computeField();
+  ctx.clearRect(0,0,W,H);
+  ctx.drawImage(gridLayer,0,0,W,H);
+  const paths=[];for(let k=0;k<K;k++)paths.push(new Path2D());
+  for(let j=0;j<ny-1;j++){
+    const y0=j*step,y1=y0+step,r0=j*nx,r1=r0+nx;
+    for(let i=0;i<nx-1;i++){
+      const x0=i*step,x1=x0+step;
+      const a=field[r0+i],b=field[r0+i+1],c=field[r1+i+1],d=field[r1+i];
+      for(let k=0;k<K;k++){
+        const Lv=levels[k];
+        let m2=0;if(a>Lv)m2|=1;if(b>Lv)m2|=2;if(c>Lv)m2|=4;if(d>Lv)m2|=8;
+        if(m2===0||m2===15)continue;
+        const f=(v1,v2)=>{const dd=v2-v1;return Math.abs(dd)<1e-9?.5:(Lv-v1)/dd};
+        const tx=x0+step*f(a,b),ty=y0,rx=x1,ry=y0+step*f(b,c),
+              bx=x0+step*f(d,c),by=y1,lx=x0,ly=y0+step*f(a,d);
+        const p=paths[k];
+        const S=(x,y,X,Y)=>{p.moveTo(x,y);p.lineTo(X,Y)};
+        if(m2===5||m2===10){
+          const above=(a+b+c+d)/4>Lv;
+          if(m2===5?above:!above){S(tx,ty,rx,ry);S(bx,by,lx,ly)}
+          else{S(lx,ly,tx,ty);S(rx,ry,bx,by)}
+        }else if(m2===1||m2===14)S(lx,ly,tx,ty);
+        else if(m2===2||m2===13)S(tx,ty,rx,ry);
+        else if(m2===3||m2===12)S(lx,ly,rx,ry);
+        else if(m2===4||m2===11)S(rx,ry,bx,by);
+        else if(m2===6||m2===9)S(tx,ty,bx,by);
+        else S(bx,by,lx,ly);
+      }
+    }
+  }
+  ctx.lineCap='round';ctx.lineJoin='round';
+  for(let k=0;k<K;k++){
+    if(k===ACCENT_K){ctx.strokeStyle=limeA(.55);ctx.lineWidth=1.4}
+    else if(k%4===2){ctx.strokeStyle=sageA(.4);ctx.lineWidth=1}
+    else{ctx.strokeStyle=sageA(.15);ctx.lineWidth=.8}
+    ctx.stroke(paths[k]);
+  }
+  if(mouse.in>.02){
+    const mx=mouse.x,my=mouse.y;
+    ctx.strokeStyle='rgba(14,29,97,.22)';ctx.lineWidth=1;
+    ctx.beginPath();ctx.moveTo(mx,0);ctx.lineTo(mx,H);ctx.moveTo(0,my);ctx.lineTo(W,my);ctx.stroke();
+    ctx.beginPath();ctx.arc(mx,my,10,0,7);ctx.strokeStyle=limeA(.9);ctx.lineWidth=1.5;ctx.stroke();
+    const v=fieldAt(mx,my),elev=Math.round(4+(v*.5+.5)*1250);
+    const txt=String(elev).replace(/\B(?=(\d{3})+(?!\d))/g,'\u2009')+' M';
+    ctx.font='600 10px Inter,sans-serif';
+    const tw=ctx.measureText(txt).width;
+    let lx2=mx+16,ly2=my+16;
+    if(lx2+tw+22>W)lx2=mx-16-tw-14;
+    if(ly2+24>H)ly2=my-36;
+    ctx.fillStyle='rgba(232,224,210,.95)';ctx.fillRect(lx2,ly2,tw+14,19);
+    ctx.strokeStyle=limeA(.5);ctx.lineWidth=1;ctx.strokeRect(lx2+.5,ly2+.5,tw+13,18);
+    ctx.fillStyle='#0E1D61';ctx.fillText(txt,lx2+7,ly2+13);
+  }
+}
+const hudCoords=$('#hudCoords');
+function heroPoint(e){return{x:e.clientX,y:e.clientY+scrollY}}
+if(fine){
+  hero.addEventListener('pointermove',e=>{
+    if(scrollY>H)return;
+    const p=heroPoint(e);
+    mouse.tx=p.x;mouse.ty=p.y;mouse.tin=1;
+    hudCoords.textContent=(24.920-(p.y/H)*0.12).toFixed(4)+'\u00B0 N \u00B7 '+(66.920+(p.x/W)*0.16).toFixed(4)+'\u00B0 E';
+  });
+  hero.addEventListener('pointerleave',()=>mouse.tin=0);
+}
+const fmtLL=(x,y)=>(24.920-(y/H)*0.12).toFixed(4)+'\u00B0 N / '+(66.920+(x/W)*0.16).toFixed(4)+'\u00B0 E';
+hero.addEventListener('click',e=>{
+  if(e.target.closest('a,button,.hero-copy,.hero-portrait'))return;
+  const p=heroPoint(e),layer=$('#wpLayer');
+  if(layer.children.length>4)layer.firstChild.remove();
+  const el=document.createElement('div');
+  el.className='wp';el.style.left=p.x+'px';el.style.top=p.y+'px';
+  el.innerHTML='<svg width="18" height="22" viewBox="0 0 18 22"><path d="M9 0a7 7 0 0 1 7 7c0 5-7 14-7 14S2 12 2 7a7 7 0 0 1 7-7Z" fill="'+LIME+'" stroke="'+BGK+'" stroke-width="1.5"/><circle cx="9" cy="7" r="2.6" fill="'+BGK+'"/></svg><span>'+fmtLL(p.x,p.y)+'</span>';
+  layer.appendChild(el);
+  setTimeout(()=>el.classList.add('out'),3600);
+  setTimeout(()=>el.remove(),4400);
+});
+new IntersectionObserver(es=>es.forEach(e=>heroOn=e.isIntersecting),{threshold:0}).observe(hero);
+addEventListener('resize',sizeHero);
+
+/* =====================================================================
+   01 · WORK — index rows + light scene previews (synthetic, labelled)
+===================================================================== */
+const SW=1000,SH=740;
+const sheetCv=$('#sheetCanvas'),sctx=sheetCv.getContext('2d');
+const sheetStatic=document.createElement('canvas');sheetStatic.width=SW;sheetStatic.height=SH;
+let siteXY={x:SW*.5,y:SH*.5},sel=-1;
+
+function blobPath(g,cx,cy,r,sx,sy,ph){
+  g.beginPath();
+  for(let a=0;a<=48;a++){
+    const th=a/48*Math.PI*2;
+    const rr=r*(1+.26*Math.sin(th*3+ph)+.15*Math.sin(th*5+ph*1.7));
+    const px=cx+Math.cos(th)*rr*sx,py=cy+Math.sin(th)*rr*sy;
+    a?g.lineTo(px,py):g.moveTo(px,py);
+  }
+  g.closePath();
+}
+function ringMark(g,x,y,label){
+  g.strokeStyle=limeA(.9);g.lineWidth=2;
+  g.beginPath();g.arc(x,y,11,0,7);g.stroke();
+  g.fillStyle=LIME;g.beginPath();g.arc(x,y,3.5,0,7);g.fill();
+  g.font='600 15px Inter,sans-serif';g.fillStyle=paleA(.75);
+  g.fillText(label,x+18,y+5);
+}
+function hexAt(g,x,y,r){g.beginPath();for(let k=0;k<6;k++){const a=Math.PI/6+k*Math.PI/3,px=x+Math.cos(a)*r,py=y+Math.sin(a)*r;k?g.lineTo(px,py):g.moveTo(px,py)}g.closePath()}
+
+function drawStatic(p,idx){
+  const g=sheetStatic.getContext('2d'),R=mulberry32(p.seed*7919+11);
+  g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,SW,SH);
+  g.fillStyle='#E4DAC5';g.fillRect(0,0,SW,SH);
+  g.strokeStyle=limeA(.08);g.lineWidth=1;g.beginPath();
+  for(let x=50;x<SW;x+=75){g.moveTo(x,0);g.lineTo(x,SH)}
+  for(let y=50;y<SH;y+=75){g.moveTo(0,y);g.lineTo(SW,y)}
+  g.stroke();
+  const site={x:230+R()*540,y:200+R()*340};siteXY=site;
+
+  if(p.motif==='sar'){
+    for(let i=0;i<2600;i++){g.fillStyle='rgba(14,29,97,'+(0.04+R()*0.1).toFixed(3)+')';g.fillRect(R()*SW,R()*SH,1.7,1.7)}
+    g.fillStyle='rgba(14,29,97,.10)';
+    blobPath(g,site.x-70,site.y+150,175,1,.62,1.3);g.fill();
+    blobPath(g,site.x+240,site.y-60,110,1.15,.6,4.1);g.fill();
+    g.setLineDash([6,6]);g.strokeStyle=sageA(.65);g.lineWidth=1.8;
+    blobPath(g,site.x+240,site.y-74,122,1.15,.6,4.1);g.stroke();
+    blobPath(g,site.x-70,site.y+150,192,1,.62,1.3);g.stroke();
+    g.setLineDash([]);g.strokeStyle=limeA(.9);g.lineWidth=2.2;
+    blobPath(g,site.x+240,site.y-60,110,1.15,.6,4.1);g.stroke();
+    blobPath(g,site.x-70,site.y+150,175,1,.62,1.3);g.stroke();
+    const ly=SH-70;
+    g.setLineDash([5,4]);g.strokeStyle=sageA(.7);g.lineWidth=2;g.beginPath();g.moveTo(40,ly);g.lineTo(80,ly);g.stroke();g.setLineDash([]);
+    g.font='600 14px Inter,sans-serif';g.fillStyle=paleA(.6);g.fillText('BASELINE EXTENT (T1)',90,ly+5);
+    g.strokeStyle=limeA(.9);g.beginPath();g.moveTo(340,ly);g.lineTo(380,ly);g.stroke();
+    g.fillStyle=limeA(.85);g.fillText('DETECTED EXTENT (T2)',390,ly+5);
+  }else if(p.motif==='thermal'){
+    g.globalCompositeOperation='source-over';
+    const spots=[[site.x,site.y,240],[site.x-250,site.y+140,175],[site.x+230,site.y+120,150],[site.x+180,site.y-180,125],[site.x-180,site.y-160,140],[site.x+40,site.y-250,110]];
+    for(const s2 of spots){
+      const gr=g.createRadialGradient(s2[0],s2[1],0,s2[0],s2[1],s2[2]);
+      gr.addColorStop(0,'rgba(184,154,90,.45)');gr.addColorStop(.55,'rgba(151,123,64,.22)');gr.addColorStop(1,'rgba(151,123,64,0)');
+      g.fillStyle=gr;g.beginPath();g.arc(s2[0],s2[1],s2[2],0,7);g.fill();
+    }
+    g.globalCompositeOperation='source-over';
+    for(const s2 of [spots[0],spots[1]]){
+      for(let k=1;k<=3;k++){g.beginPath();g.arc(s2[0],s2[1],40+k*36+Math.sin(k*2+s2[0])*7,0,7);
+        g.strokeStyle='rgba(184,154,90,.32)';g.lineWidth=1;g.stroke();}
+    }
+    g.strokeStyle=limeA(.16);g.lineWidth=1;
+    for(let y=70;y<SH-40;y+=42)for(let x=60;x<SW-30;x+=38){hexAt(g,x+(y/42%2?19:0),y,15);g.stroke()}
+    ringMark(g,site.x,site.y,'H-01');ringMark(g,site.x-250,site.y+140,'H-02');
+  }else if(p.motif==='terrain'){
+    if(!terrain3dActive){   /* 2-D fallback — skipped when the live 3-D terrain is showing */
+    const hills=[{x:Math.max(200,Math.min(SW-180,site.x-130)),y:Math.max(160,Math.min(SH-170,site.y-120)),r:125},{x:Math.max(170,Math.min(SW-150,site.x+180)),y:Math.max(160,Math.min(SH-150,site.y+140)),r:100}];
+    for(const h of hills){
+      for(let k=5;k>=1;k--){
+        blobPath(g,h.x,h.y,h.r*k/5,1,.8,h.x);
+        g.strokeStyle=sageA((0.12+.05*(5-k)).toFixed(2));g.lineWidth=1;g.stroke();
+      }
+    }
+    g.setLineDash([7,7]);g.strokeStyle=limeA(.6);g.lineWidth=1.8;g.beginPath();
+    g.moveTo(40,SH-120);g.quadraticCurveTo(SW*.4,SH-220,site.x,site.y);g.stroke();g.setLineDash([]);
+    ringMark(g,site.x,site.y,'PEAK');
+    }
+  }else if(p.motif==='route'){
+    const ry=120+R()*160;
+    const route=()=>{g.beginPath();g.moveTo(-20,ry);g.bezierCurveTo(SW*.3,ry+180,SW*.55,site.y-160,site.x,site.y)};
+    g.lineCap='round';g.strokeStyle=limeA(.1);g.lineWidth=48;route();g.stroke();
+    g.setLineDash([8,8]);g.strokeStyle=sageA(.85);g.lineWidth=1.6;route();g.stroke();g.setLineDash([]);
+    for(let k=0;k<70;k++){const t=R(),x=-20+(site.x+20)*t,y=ry+(site.y-ry)*t+(R()-.5)*140;
+      g.fillStyle=sageA((0.15+R()*.3).toFixed(2));g.beginPath();g.arc(Math.max(40,Math.min(SW-40,x)),Math.max(60,Math.min(SH-60,y)),1.2+R()*1.6,0,7);g.fill()}
+    ringMark(g,site.x,site.y,'SITE');
+  }else if(p.motif==='hex'){
+    for(let y=80;y<SH-40;y+=38)for(let x=60;x<SW-30;x+=34){
+      hexAt(g,x+(y/38%2?17:0),y,15);
+      const a=R();
+      if(a<.12){g.fillStyle=limeA(.5);g.fill()}
+      else{g.fillStyle=sageA((0.04+R()*.22).toFixed(2));g.fill()}
+    }
+    ringMark(g,site.x,site.y,'AQ-01');
+  }else{ /* archive */
+    for(let k=0;k<10;k++){
+      const bx=70+R()*780,by=90+R()*520,bw=44+R()*110,bh=32+R()*88;
+      g.strokeStyle=sageA(.35);g.lineWidth=1.4;g.strokeRect(bx,by,bw,bh);
+      g.save();g.beginPath();g.rect(bx,by,bw,bh);g.clip();g.beginPath();
+      for(let h2=-bh;h2<bw;h2+=9){g.moveTo(bx+h2,by+bh);g.lineTo(bx+h2+bh,by)}
+      g.strokeStyle=sageA(.14);g.lineWidth=1;g.stroke();g.restore();
+    }
+    const sy2=140+R()*300;
+    g.setLineDash([2,6]);g.strokeStyle=limeA(.4);g.lineWidth=1.4;
+    g.beginPath();g.moveTo(40,sy2);g.lineTo(SW-40,sy2);g.stroke();g.setLineDash([]);
+    ringMark(g,site.x,site.y,'PLATE');
+  }
+
+  /* marker + frame + labels + north (site marker hidden when the 3-D terrain shows it) */
+  if(!(p.motif==='terrain'&&terrain3dActive)){
+  g.strokeStyle=limeA(.9);g.lineWidth=2.2;g.beginPath();g.arc(site.x,site.y,11,0,7);g.stroke();
+  g.fillStyle=LIME;g.beginPath();g.arc(site.x,site.y,3.5,0,7);g.fill();
+  }
+  g.strokeStyle=limeA(.45);g.lineWidth=1;g.strokeRect(28.5,28.5,SW-57,SH-57);
+  g.font='600 19px Inter,sans-serif';g.fillStyle=paleA(.6);
+  g.fillText('SHEET '+pad2(idx+1)+' \u00B7 '+p.title.toUpperCase(),44,58);
+  g.textAlign='right';g.fillStyle=limeA(.6);g.fillText('SYNTHETIC PREVIEW',SW-44,58);g.textAlign='left';
+  g.font='500 16px Inter,sans-serif';g.fillStyle=paleA(.4);
+  g.fillText(p.coords,44,SH-44);
+  const nx2=SW-58,ny2=SH-64;
+  g.strokeStyle=limeA(.55);g.lineWidth=1.4;g.beginPath();g.arc(nx2,ny2,14,0,7);g.stroke();
+  g.beginPath();g.moveTo(nx2,ny2-9);g.lineTo(nx2+5,ny2+5);g.lineTo(nx2-5,ny2+5);g.closePath();
+  g.fillStyle=limeA(.85);g.fill();
+  g.font='600 11px Inter,sans-serif';g.fillStyle=paleA(.55);g.fillText('N',nx2-3.5,ny2+27);
+}
+
+const projList=$('#projList'),sheetInfo=$('#sheetInfo'),siCount=$('#siCount'),siStatus=$('#siStatus'),srSheet=$('#srSheet');
+function select(i){
+  if(sel===i)return;sel=i;
+  const pSel=PROJECTS[i];
+  showTerrain(pSel.motif==='terrain');   /* live 3-D preview for the terrain-atlas sheet */
+  $$('.pj',projList).forEach((li,k)=>{
+    li.classList.toggle('active',k===i);
+    $('.pj-head',li).setAttribute('aria-pressed',k===i?'true':'false');
+  });
+  const p=PROJECTS[i];
+  drawStatic(p,i);
+  sctx.clearRect(0,0,SW,SH);
+  sctx.drawImage(sheetStatic,0,0);
+  siCount.textContent='Sheet '+(i+1)+' of '+PROJECTS.length;
+  siStatus.textContent=p.status;
+  srSheet.textContent='Selected: '+p.title+' (sheet '+(i+1)+' of '+PROJECTS.length+')';
+  sheetInfo.innerHTML=
+    '<h3 class="si-title">'+p.title+'</h3>'+
+    '<p class="si-desc">'+p.desc+'</p>'+
+    '<div class="si-meta">'+
+      '<div>Role<span>'+p.role+'</span></div><div>Stack<span>'+p.stack+'</span></div>'+
+      '<div>Site<span>'+p.coords+'</span></div><div>Data<span>'+p.data+'</span></div>'+
+    '</div>'+
+    '<a class="tlink" href="'+p.url+'" target="_blank" rel="noopener">View repository '+ARROW+'</a>';
+  if(hasGsap&&!reduced){[sheetCv,sheetInfo].forEach(el=>el.animate(
+    [{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],
+    {duration:480,easing:'cubic-bezier(.22,1,.36,1)'}));}
+}
+function toggleFold(li){
+  const open=li.classList.contains('open');
+  $$('.pj',projList).forEach(r=>{
+    r.classList.remove('open');
+    const f=$('.pj-fold',r),b=$('.pj-head',r);
+    if(f)f.style.maxHeight='0px';
+    if(b)b.setAttribute('aria-expanded','false');
+  });
+  if(!open){
+    li.classList.add('open');
+    const f=$('.pj-fold',li),b=$('.pj-head',li);
+    f.style.maxHeight=f.scrollHeight+'px';
+    b.setAttribute('aria-expanded','true');
+  }
+}
+PROJECTS.forEach((p,i)=>{
+  const li=document.createElement('li');
+  li.className='pj';
+  li.innerHTML=
+    '<button type="button" class="pj-head" aria-pressed="false" aria-expanded="false">'+
+      '<span class="pj-idx">'+pad2(i+1)+'</span>'+
+      '<span class="pj-main"><span class="pj-title">'+p.title+'</span><span class="pj-tag">'+p.tag+'</span></span>'+
+      '<span class="pj-year">'+p.year+'</span>'+
+      '<svg class="pj-arrow" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 13 13 3M5.5 3H13v7.5"/></svg>'+
+    '</button>'+
+    '<div class="pj-fold"><div class="pj-fold-in"><p>'+p.desc+'</p>'+
+      '<span class="pj-fold-meta">'+p.role+' \u2014 '+p.stack+' \u2014 '+p.status+'</span>'+
+      '<a class="tlink" href="'+p.url+'" target="_blank" rel="noopener">Repository '+ARROW+'</a>'+
+    '</div></div>';
+  if(fine)li.addEventListener('mouseenter',()=>select(i));
+  const head=$('.pj-head',li);
+  head.addEventListener('focus',()=>select(i));
+  head.addEventListener('click',()=>{innerWidth<900?toggleFold(li):select(i)});
+  projList.appendChild(li);
+});
+select(0);
+
+/* =====================================================================
+   FEATURED — FloodScope Lite three-stage synthetic sequence
+===================================================================== */
+function featRender(canvas,stage){
+  const g=canvas.getContext('2d'),FW=1200,FH=750,R=mulberry32(777+stage*13);
+  g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,FW,FH);
+  g.fillStyle='#E4DAC5';g.fillRect(0,0,FW,FH);
+  g.strokeStyle=limeA(.09);g.lineWidth=1;g.beginPath();
+  for(let x=60;x<FW;x+=80){g.moveTo(x,0);g.lineTo(x,FH)}
+  for(let y=60;y<FH;y+=80){g.moveTo(0,y);g.lineTo(FW,y)}
+  g.stroke();
+  for(let i=0;i<3800;i++){g.fillStyle='rgba(14,29,97,'+(0.05+R()*0.11).toFixed(3)+')';g.fillRect(R()*FW,R()*FH,1.8,1.8)}
+  const cx=480,cy=400;
+  if(stage>=1){
+    g.fillStyle='rgba(14,29,97,.13)';
+    blobPath(g,cx,cy,250,1.35,.68,2.2);g.fill();
+    blobPath(g,cx+330,cy+130,120,1.1,.62,5.1);g.fill();
+  }
+  if(stage>=1){
+    g.strokeStyle=limeA(.9);g.lineWidth=2.4;
+    blobPath(g,cx,cy,250,1.35,.68,2.2);g.stroke();
+    blobPath(g,cx+330,cy+130,120,1.1,.62,5.1);g.stroke();
+  }
+  if(stage>=2){
+    g.setLineDash([7,7]);g.strokeStyle=sageA(.7);g.lineWidth=2;
+    blobPath(g,cx-16,cy-14,290,1.35,.68,2.2);g.stroke();
+    g.setLineDash([]);
+    const ly=FH-64;
+    g.setLineDash([6,5]);g.strokeStyle=sageA(.75);g.lineWidth=2;g.beginPath();g.moveTo(48,ly);g.lineTo(92,ly);g.stroke();g.setLineDash([]);
+    g.font='600 15px Inter,sans-serif';g.fillStyle=paleA(.6);g.fillText('BASELINE EXTENT (T1)',104,ly+5);
+    g.strokeStyle=limeA(.9);g.beginPath();g.moveTo(388,ly);g.lineTo(432,ly);g.stroke();
+    g.fillStyle=limeA(.9);g.fillText('DETECTED EXTENT (T2)',444,ly+5);
+  }
+  g.strokeStyle=limeA(.5);g.lineWidth=2;
+  g.beginPath();g.moveTo(24,24+22);g.lineTo(24,24);g.lineTo(24+22,24);
+  g.moveTo(FW-24-22,24);g.lineTo(FW-24,24);g.lineTo(FW-24,24+22);
+  g.moveTo(24,FH-24-22);g.lineTo(24,FH-24);g.lineTo(24+22,FH-24);
+  g.moveTo(FW-24-22,FH-24);g.lineTo(FW-24,FH-24);g.lineTo(FW-24,FH-24-22);g.stroke();
+  g.font='600 16px Inter,sans-serif';g.textAlign='right';g.fillStyle=paleA(.4);
+  g.fillText('SYNTHETIC \u00B7 NOT SATELLITE DATA',FW-48,58);g.textAlign='left';
+}
+featRender($('#featC1'),0);featRender($('#featC2'),1);featRender($('#featC3'),2);
+
+/* =====================================================================
+   02 · FIELD LOG — light Leaflet, lazily initialised
+===================================================================== */
+/* =====================================================================
+   02 · FIELD LOG — place list (independent of the map engine)
+===================================================================== */
+const placeList=$('#placeList');
+PLACES.forEach((pl,i)=>{
+  const li=document.createElement('li');
+  li.innerHTML='<button type="button"><span class="pl-i">'+pad2(i)+'</span><span class="pl-name">'+pl.name+'</span><span class="pl-sub">'+pl.type+' \u2014 '+pl.meta+'</span></button>';
+  li.querySelector('button').addEventListener('click',()=>focusPlace(i));
+  placeList.appendChild(li);
+});
+function setActivePlace(i){$$('#placeList li').forEach((li,k)=>li.classList.toggle('active',k===i))}
+function focusPlace(i){
+  setActivePlace(i);
+  if(mapApi)mapApi.focus(i);
+}
+
+let mapApi=null;
+function initMap(){
+  if(!window.L){$('.map-frame').classList.add('map-off');return}
+  const coarse=matchMedia('(pointer:coarse)').matches;
+  const map=L.map('fieldmap',{zoomControl:false,attributionControl:false,scrollWheelZoom:false,dragging:!coarse});
+  L.control.zoom({position:'topright'}).addTo(map);
+  const osmFallback=()=>{if(osmOn)return;osmOn=true;L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:16,attribution:'© OpenStreetMap contributors'}).addTo(map)};
+  let osmOn=false,tileErr=0;
+  const baseTiles=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}',{maxZoom:16,attribution:'Esri, HERE, Garmin'});
+  baseTiles.on('tileerror',()=>{if(++tileErr>=4)osmFallback()});
+  baseTiles.addTo(map);
+  L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}',{maxZoom:16,opacity:.85}).addTo(map);
+  if(PLACES.length>1){map.fitBounds(L.latLngBounds(PLACES.map(p=>p.coord)),{padding:[38,38],animate:false});L.polyline(PLACES.map(p=>p.coord),{color:LIME,weight:1.6,opacity:.8,dashArray:'5 7'}).addTo(map);}else{map.setView(PLACES[0].coord,11,{animate:false});}
+  const markers=PLACES.map((pl,i)=>{
+    const icon=pl.base
+      ?L.divIcon({className:'pinwrap',html:'<svg viewBox="0 0 20 20" width="20" height="20"><path d="M10 1 19 19H1Z" fill="'+LIME+'" stroke="#E8E0D2" stroke-width="1.5"/></svg>',iconSize:[20,20],iconAnchor:[10,18]})
+      :L.divIcon({className:'pinwrap',html:'<span class="vpin"></span>',iconSize:[14,14],iconAnchor:[7,7]});
+    const mk=L.marker(pl.coord,{icon,riseOnHover:true}).addTo(map)
+      .bindPopup('<b class="pop-t">'+pl.name+'</b><span class="pop-m">'+pl.type+' \u00B7 '+pl.meta+'</span><span class="pop-n">'+pl.note+'</span>',{maxWidth:260,offset:[0,-12]});
+    mk.on('click',()=>{setActivePlace(i);enableWheel()});
+    return mk;
+  });
+  setTimeout(()=>map.invalidateSize(),300);setTimeout(()=>map.invalidateSize(),1200);addEventListener('resize',()=>map.invalidateSize());
+  const hint=$('#mapHint');let wheelOn=false,hintT;
+  function enableWheel(){
+    if(wheelOn)return;wheelOn=true;
+    map.scrollWheelZoom.enable();
+    hint.textContent='Wheel zoom enabled \u2014 click away to re-lock';
+    hint.classList.remove('off');
+    clearTimeout(hintT);hintT=setTimeout(()=>hint.classList.add('off'),1900);
+  }
+  map.on('click',enableWheel);
+  map.on('mouseout',()=>{
+    if(!wheelOn)return;wheelOn=false;
+    map.scrollWheelZoom.disable();
+    hint.textContent='Scroll locked \u2014 click map to enable wheel zoom';
+    hint.classList.remove('off');
+  });
+  mapApi={
+    focus(i){
+      map.closePopup();
+      map.flyTo(PLACES[i].coord,Math.max(map.getZoom(),PLACES[i].base?9:6),{duration:reduced?.01:1.7,easeLinearity:.22});
+      setTimeout(()=>markers[i].openPopup(),reduced?60:1760);
+    }
+  };
+}
+new IntersectionObserver((es,obs)=>{es.forEach(e=>{if(e.isIntersecting){initMap();obs.disconnect()}})},{rootMargin:'600px'})
+  .observe($('#fieldmap'));
+
+/* =====================================================================
+   MASTER LOOP + BOOT
+===================================================================== */
+if('scrollRestoration' in history)history.scrollRestoration='manual'; /* cinematic page: reloads start at the top; avoids mid-pin restore races */
+let lastT=performance.now();
+function frame(now){
+  const dt=Math.min(.05,(now-lastT)/1000)||0;lastT=now;
+  if(heroOn&&!reduced){
+    tz+=dt*.055;
+    mouse.x+=(mouse.tx-mouse.x)*.1;
+    mouse.y+=(mouse.ty-mouse.y)*.1;
+    mouse.in+=(mouse.tin-mouse.in)*.07;
+    paintTopo();
+  }
+  if(globeAPI)globeAPI.tick(dt,now);
+  if(terrainAPI)terrainAPI.tick(dt,now);
+  requestAnimationFrame(frame);
+}
+sizeHero();
+initPortrait();
+initCV();
+initGlobe();
+setTimeout(initTilt,hasGsap&&!reduced?1800:0);   /* tilt starts after the GSAP entrance hands the transform back */
+const yy=$('#yy');if(yy)yy.textContent=String(new Date().getFullYear());
+updateInstruments();
+onScroll();
+requestAnimationFrame(t=>{lastT=t;requestAnimationFrame(frame)});
+const ready=()=>{document.body.classList.add('ready');if(hasGsap&&!reduced)ScrollTrigger.refresh()};
+addEventListener('load',ready);
+setTimeout(ready,1200);
+/* crisp canvas labels once webfonts are in */
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{
+  drawStatic(PROJECTS[sel<0?0:sel],sel<0?0:sel);
+  featRender($('#featC1'),0);featRender($('#featC2'),1);featRender($('#featC3'),2);
+});
+})();
+
+</script>
+
+</body>
+</html>
